@@ -23,7 +23,8 @@ async function call(action, method, extra = {}) {
       method,
       cookies: {},
       headers: {
-        origin: "https://rpoathawale.vercel.app",
+        host: "rpiathawaletn.vercel.app",
+        origin: "https://rpiathawaletn.vercel.app",
         "x-portal": "1",
         "content-type": "application/json",
       },
@@ -54,4 +55,13 @@ test("Open form and private downloads", async (t) => {
     (await call("forget", "POST", { cookies })).headers["Set-Cookie"],
     /Max-Age=0/,
   );
+});
+
+test("Allowed production domains must match the browser origin", async () => {
+  for (const host of ["rpiathawaletn.vercel.app", "rpoathawale.vercel.app", "example.org"]) {
+    const headers = { host, origin: "https://" + host, "x-portal": "1", "content-type": "application/json" };
+    assert.equal((await call("forget", "POST", { headers })).code, host === "example.org" ? 403 : 200);
+    headers.origin = "https://another.example.org";
+    assert.equal((await call("forget", "POST", { headers })).code, 403);
+  }
 });

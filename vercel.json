@@ -4,6 +4,23 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "rpoathawale.vercel.app"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "__Host-rpi-session"
+        }
+      ],
+      "destination": "https://rpiathawaletn.vercel.app/:path*",
+      "permanent": false
+    },
+    {
       "source": "/verify",
       "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/verify",
       "permanent": false

@@ -22,7 +22,8 @@ export default async function member(req, res) {
     return res.status(405).end();
   if (
     post &&
-    (req.headers.origin !== "https://rpoathawale.vercel.app" ||
+    (!["rpiathawaletn.vercel.app", "rpoathawale.vercel.app"].includes(req.headers.host) ||
+      req.headers.origin !== "https://" + req.headers.host ||
       req.headers["x-portal"] !== "1" ||
       req.headers["content-type"] !== "application/json")
   )
