@@ -137,8 +137,8 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
   );
   paragraph(
     t(
-      "Keep this letter and your ID card for your records. You can sign in with the same account to download both documents again. The QR code on your card shows your current membership status.",
-      "இந்தக் கடிதத்தையும் அடையாள அட்டையையும் பாதுகாப்பாக வைத்திருங்கள். அதே கணக்கில் உள்நுழைந்து இரண்டையும் மீண்டும் பதிவிறக்கலாம். அட்டையில் உள்ள QR குறியீடு மூலம் உங்கள் உறுப்பினர் நிலையைச் சரிபார்க்கலாம்.",
+      "Keep this letter and your ID card for your records. The QR code on your card shows your current membership status.",
+      "இந்தக் கடிதத்தையும் அடையாள அட்டையையும் பாதுகாப்பாக வைத்திருங்கள். அட்டையில் உள்ள QR குறியீடு மூலம் உங்கள் உறுப்பினர் நிலையைச் சரிபார்க்கலாம்.",
     ),
   );
   line(t("With warm regards,", "அன்புடன்,"), 90, 1165);

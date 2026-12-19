@@ -103,7 +103,7 @@ function Header() {
             </div>
             <a href="/member">
               <UserRound />
-              {t("Member Login", "உறுப்பினர் உள்நுழைவு")}
+              {t("Member services", "உறுப்பினர் சேவைகள்")}
             </a>
           </div>
         </div>

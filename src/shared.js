@@ -31,7 +31,7 @@ export const fields = {
   dob: ["Date of birth", "பிறந்த தேதி"],
   gender: ["Gender", "பாலினம்"],
   mobile: ["Mobile number", "கைபேசி எண்"],
-  email: ["Email address", "மின்னஞ்சல் முகவரி"],
+  email: ["Email address (optional)", "மின்னஞ்சல் முகவரி (விருப்பம்)"],
   instagram: ["Instagram ID (optional)", "இன்ஸ்டாகிராம் ஐடி (விருப்பம்)"],
   address: ["Residential address", "வீட்டு முகவரி"],
   district: ["District", "மாவட்டம்"],
@@ -195,8 +195,8 @@ export const defaults = {
     "உங்கள் பெயரில் விண்ணப்பித்து உண்மையான தகவல்களை வழங்கவும். உறுப்பினர் சேர்க்கை தன்னார்வமானது. பதிவு முடிந்தவுடன் உறுப்பினர் தகுதி தொடங்கும். உறுப்பினர் அட்டையை மற்றவருக்கு மாற்ற முடியாது. உறுப்பினர் தகுதி உள்ளவரை மட்டுமே அது செல்லும். திருத்தம், விலகல் அல்லது பிற கேள்விகளுக்கு மாநில அலுவலகத்தை அணுகவும்.",
   ],
   privacy: [
-    "The Tamil Nadu unit uses your contact details, photograph and declarations to register your membership and issue your card. Your signed-in account protects your record. Your contact number is used for administration and duplicate checks. Only authorised staff can review applications. Anyone with your verification QR can check your card number and status. Drafts expire after 30 days. Contact the office for access, correction or deletion requests. Never upload Aadhaar, bank passwords or account statements.",
-    "தமிழகப் பிரிவு உங்கள் விண்ணப்பம் மற்றும் அட்டைக்காகத் தொடர்பு விவரங்கள், புகைப்படம், உறுதிமொழிகளைப் பயன்படுத்துகிறது. உங்கள் பதிவை உள்நுழைந்த கணக்கு பாதுகாக்கிறது. கைபேசி எண் தொடர்புக்கும் மீண்டும் பதிவு செய்வதைத் தவிர்க்கவும் பயன்படுகிறது. அனுமதிக்கப்பட்ட அலுவலர்கள் மட்டுமே விண்ணப்பங்களைப் பார்க்க முடியும். QR மூலம் அட்டை எண்ணையும் நிலையையும் சரிபார்க்கலாம். வரைவுகள் 30 நாட்களில் காலாவதியாகும். தகவல்களைப் பெற, திருத்த அல்லது நீக்க அலுவலகத்தை அணுகவும். ஆதார், கடவுச்சொல் அல்லது வங்கி அறிக்கையைப் பதிவேற்ற வேண்டாம்.",
+    "The Tamil Nadu unit uses your contact details, photograph and declarations to register your membership and issue your card. This browser can access the application for up to 24 hours. Clear access after downloading on a shared device. Your contact number is used for administration and duplicate checks. Only authorised staff can review applications. Anyone with your verification QR can check your card number and status. Drafts expire after 30 days. Contact the office for access, correction or deletion requests. Never upload Aadhaar, bank passwords or account statements.",
+    "தமிழகப் பிரிவு உங்கள் விண்ணப்பம் மற்றும் அட்டைக்காகத் தொடர்பு விவரங்கள், புகைப்படம், உறுதிமொழிகளைப் பயன்படுத்துகிறது. இந்த உலாவியில் 24 மணிநேரம் வரை விண்ணப்பத்தைப் பார்க்கலாம். பொது சாதனத்தில் பதிவிறக்கிய பின் அணுகலை நீக்கவும். கைபேசி எண் தொடர்புக்கும் மீண்டும் பதிவு செய்வதைத் தவிர்க்கவும் பயன்படுகிறது. அனுமதிக்கப்பட்ட அலுவலர்கள் மட்டுமே விண்ணப்பங்களைப் பார்க்க முடியும். QR மூலம் அட்டை எண்ணையும் நிலையையும் சரிபார்க்கலாம். வரைவுகள் 30 நாட்களில் காலாவதியாகும். தகவல்களைப் பெற, திருத்த அல்லது நீக்க அலுவலகத்தை அணுகவும். ஆதார், கடவுச்சொல் அல்லது வங்கி அறிக்கையைப் பதிவேற்ற வேண்டாம்.",
   ],
   card: {
     color: "#063687",

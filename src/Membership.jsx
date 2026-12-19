@@ -1,4 +1,3 @@
-import GoogleLogin from "./GoogleLogin";
 import React, { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { upiLink } from "./upi";
@@ -123,19 +122,18 @@ export function PaymentDestination({ p, preview = false }) {
 function Field({ name: k, form, set }) {
   const { t, c } = useApp(),
     value = form[k] || "",
-    opt = ["instagram", "constituency"].includes(k),
+    opt = ["email", "instagram", "constituency"].includes(k),
     type = k === "dob" ? "date" : k === "email" ? "email" : "text";
   const list =
     k === "district" ? c.districts.map((s) => [s, distName(s)]) : choices[k];
   const props = {
-    readOnly: k === "email",
     required: !opt,
     value,
     onChange: (e) => set(k, e.target.value),
     name: k,
   };
   return (
-    <label className={["name", "address"].includes(k) ? "full" : ""}>
+    <label className={["name", "email", "address"].includes(k) ? "full" : ""}>
       {t(...fields[k])}
       {list ? (
         <select {...props}>
@@ -219,11 +217,7 @@ function Steps({ step }) {
 function Register({ session, setSession, correcting }) {
   const { t, c, lang } = useApp(),
     r = session.record,
-    [form, update] = useState({
-      ...session.profile,
-      ...(r?.form || session.draft?.form || {}),
-      email: session.profile.email,
-    }),
+    [form, update] = useState(r?.form || session.draft?.form || {}),
     [photo, setPhoto] = useState(r?.photo || session.draft?.photo || ""),
     [step, go] = useState(0),
     [accept, tick] = useState(Array(7).fill(false)),
@@ -276,6 +270,12 @@ function Register({ session, setSession, correcting }) {
               {t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு")}
             </div>
             <h1>{t("Membership registration", "உறுப்பினர் சேர்க்கை")}</h1>
+            <p>
+              {t(
+                "Add your photo and details to get your ID card and welcome letter.",
+                "உறுப்பினர் அட்டையையும் வரவேற்புக் கடிதத்தையும் பெற உங்கள் புகைப்படத்தையும் விவரங்களையும் சேர்க்கவும்.",
+              )}
+            </p>
           </div>
         </div>
         <Steps step={step} />
@@ -308,7 +308,7 @@ function Register({ session, setSession, correcting }) {
                     </div>
                   )}
                   <div className="grid2 fields">
-                    {keys.slice(0, 5).map((k) => (
+                    {[keys[0], "email", ...keys.slice(1, 5)].map((k) => (
                       <Field key={k} name={k} form={form} set={set} />
                     ))}
                   </div>
@@ -354,7 +354,7 @@ function Register({ session, setSession, correcting }) {
                     </small>
                   </label>
                   <div className="grid2 fields">
-                    {keys.slice(6).map((k) => (
+                    {keys.slice(7).map((k) => (
                       <Field key={k} name={k} form={form} set={set} />
                     ))}
                   </div>
@@ -450,7 +450,7 @@ function Register({ session, setSession, correcting }) {
                     {t("Back", "பின்செல்க")}
                   </button>
                 )}
-                {session.signed && validMobile(form.mobile) && !r && (
+                {validMobile(form.mobile) && !r && (
                   <button
                     type="button"
                     className="textbtn"
@@ -535,14 +535,14 @@ function Dashboard({ session, setSession }) {
         <h2>
           {session.draft
             ? t("Your draft is saved", "உங்கள் வரைவு சேமிக்கப்பட்டது")
-            : t("No application found", "விண்ணப்பம் இல்லை")}
+            : t("No application in this browser", "இந்த உலாவியில் விண்ணப்பம் இல்லை")}
         </h2>
         <a className="btn" href="/register">
           {session.draft
             ? t("Resume registration", "பதிவைத் தொடரவும்")
             : t("New membership", "புதிய உறுப்பினர்")}
         </a>
-        <Logout />
+        {session.draft && <Logout />}
       </div>
     );
   const heading = approved
@@ -618,6 +618,12 @@ function Dashboard({ session, setSession }) {
                   )}
                 </p>
                 <Downloads name={r.number} ready={sides} />
+                <small>
+                  {t(
+                    "Save both PDFs now. This browser can access them for up to 24 hours. On a shared device, clear access when finished.",
+                    "இரண்டு PDF கோப்புகளையும் இப்போது சேமிக்கவும். இந்த உலாவியில் 24 மணிநேரம் வரை அணுகலாம். பொது சாதனத்தில் பதிவிறக்கிய பின் அணுகலை நீக்கவும்.",
+                  )}
+                </small>
               </>
             )}
             {a.error}
@@ -720,12 +726,21 @@ function Logout() {
     <button
       className="textbtn"
       onClick={async () => {
-        await api("logout", {});
+        if (
+          !window.confirm(
+            t(
+              "Clear access on this device? Save your documents first. Your membership will remain active.",
+              "இந்தச் சாதனத்தில் அணுகலை நீக்கவா? முதலில் ஆவணங்களைச் சேமிக்கவும். உறுப்பினர் பதிவு தொடரும்.",
+            ),
+          )
+        )
+          return;
+        await api("forget", {});
         location.replace("/");
       }}
     >
       <LogOut />
-      {t("Log out", "வெளியேறு")}
+      {t("Clear access", "அணுகலை நீக்கு")}
     </button>
   );
 }
@@ -831,7 +846,12 @@ export default function Membership() {
   if (error)
     return (
       <div className="pad wrap narrow stack">
-        <h2>{t("Unable to load your account.", "கணக்கைத் திறக்க முடியவில்லை.")}</h2>
+        <h2>
+          {t(
+            "Unable to load your application.",
+            "விண்ணப்பத்தைத் திறக்க முடியவில்லை.",
+          )}
+        </h2>
         <a className="btn" href={path}>
           {t("Try again", "மீண்டும் முயலவும்")}
         </a>
@@ -839,8 +859,7 @@ export default function Membership() {
     );
   if (!session) return <Fallback />;
   if (
-    session.signed &&
-    path === "/register" &&
+    ["/register", "/member"].includes(path) &&
     (!session.record ||
       ["pending", "failed", "correction", "review", "paid"].includes(
         session.record.state,
@@ -853,26 +872,5 @@ export default function Membership() {
         correcting={session.record?.state === "correction"}
       />
     );
-  if (session.signed) return <Dashboard session={session} setSession={set} />;
-  return (
-    <section className="workpage">
-      <div className="panel stack centered">
-        <LockKeyhole size={36} />
-        <h2>
-          {path === "/download"
-            ? t("Download ID card", "அட்டை பதிவிறக்கம்")
-            : path === "/status"
-              ? t("Application status", "விண்ணப்ப நிலை")
-              : t("Member login", "உறுப்பினர் உள்நுழைவு")}
-        </h2>
-        <small>
-          {t(
-            "Use your Google account to register and download your ID card and welcome letter.",
-            "பதிவு செய்து அட்டையையும் வரவேற்புக் கடிதத்தையும் பதிவிறக்க உங்கள் Google கணக்கைப் பயன்படுத்தவும்.",
-          )}
-        </small>
-        <GoogleLogin onLogin={set} />
-      </div>
-    </section>
-  );
+  return <Dashboard session={session} setSession={set} />;
 }
