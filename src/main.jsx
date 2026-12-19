@@ -77,7 +77,7 @@ function Header() {
           <div className="row">
             <a href={"tel:+91" + c.phone}>
               <Phone />
-              {"+91 " + c.phone.slice(0, 5) + " " + c.phone.slice(5)}
+              {"+91 " + c.phone}
             </a>
             <a className="email" href={"mailto:" + c.email}>
               <Mail />
@@ -462,7 +462,12 @@ function Home() {
           <h2>{t("Inspiration & leadership", "வழிகாட்டிகளும் தலைவர்களும்")}</h2>
           <div className="grid3">
             {c.leaders.map((l, i) => (
-              <article key={i} className="profile">
+              <article
+                key={i}
+                className={
+                  l.image === "/img/rpi-A.png" ? "profile wing" : "profile"
+                }
+              >
                 <div className={"leaderimg leader" + i}>
                   <img loading="lazy" src={l.image} alt="" />
                 </div>
@@ -588,10 +593,6 @@ function Footer() {
             <a href={"tel:+91" + c.phone}>
               <Phone />
               +91 {c.phone}
-            </a>
-            <a href={"tel:+91" + c.phone2}>
-              <Phone />
-              +91 {c.phone2}
             </a>
             <a href={"mailto:" + c.email}>
               <Mail />

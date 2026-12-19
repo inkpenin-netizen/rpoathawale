@@ -59,12 +59,11 @@ export const choices = {
   ],
 };
 export const defaults = {
-  phone: "6382565435",
-  phone2: "8097046691",
+  phone: "9869919620",
   email: "rpiathawaletamilnadu@gmail.com",
   address: [
-    "Plot No. 2, 1st Floor, Saravana Towers, Millenium Town Phase 2, Adayalampattu, Vanagaram, Chennai – 600095",
-    "எண் 2, முதல் தளம், சரவணா டவர்ஸ், மில்லினியம் டவுன் பகுதி 2, அடையாளம்பட்டு, வானகரம், சென்னை – 600095",
+    "Soosai Bhavan, 73, Kakkan Nagar, 2nd Street, Sankarankovil, Tirunelveli – 627756",
+    "சூசை பவன், 73, கக்கன் நகர், 2வது தெரு, சங்கரன்கோவில், திருநெல்வேலி – 627756",
   ],
   facebook: "",
   instagram: "",
@@ -139,6 +138,15 @@ export const defaults = {
         "எம். ஏ. சூசை தமிழகம் முழுவதும் மாவட்டங்கள் மற்றும் உறுப்பினர்களுடன் கட்சிப் பணிகளை ஒருங்கிணைக்கிறார்.",
       ],
       image: "/img/Fr.jpg",
+    },
+    {
+      name: ["Seema Athawale", "சீமா அத்வாலே"],
+      role: ["National Women’s Wing President", "தேசிய மகளிர் அணித் தலைவர்"],
+      bio: [
+        "Seema Athawale leads the Women’s Wing of the Republican Party of India (Athawale) at the national level.",
+        "இந்திய குடியரசுக் கட்சியின் (அத்வாலே) மகளிர் அணியைத் தேசிய அளவில் சீமா அத்வாலே வழிநடத்துகிறார்.",
+      ],
+      image: "/img/rpi-A.png",
     },
   ],
   news: [

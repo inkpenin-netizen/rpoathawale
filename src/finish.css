@@ -317,3 +317,37 @@
     font-size: 14px;
   }
 }
+
+#leadership .wing {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  border-left: 4px solid #d5a642;
+  background: linear-gradient(110deg, #eff5ff, #fff);
+}
+#leadership .wing .leaderimg {
+  height: auto;
+  width: 84px;
+  flex: none;
+  margin-left: 26px;
+}
+#leadership .wing img {
+  object-fit: contain;
+  aspect-ratio: 1;
+  height: auto;
+}
+#leadership .wing p {
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  #leadership .wing {
+    align-items: flex-start;
+  }
+  #leadership .wing .leaderimg {
+    width: 44px;
+    margin: 20px 0 0 14px;
+  }
+  #leadership .wing > div + div {
+    padding: 18px 14px;
+  }
+}
