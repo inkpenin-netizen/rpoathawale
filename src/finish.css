@@ -387,3 +387,71 @@
     display: none;
   }
 }
+
+.edition .slide3 .heroText {
+  width: 49%;
+}
+.edition .slide3 h1 {
+  font-size: clamp(38px, 4.4vw, 76px);
+}
+.edition .slide3 em {
+  font:
+    650 clamp(21px, 2vw, 34px)/1.35 "Inter Variable",
+    "Noto Sans Tamil Variable",
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin-top: 14px;
+}
+.edition .slide3 p {
+  margin-top: 12px;
+}
+:lang(ta) .edition .slide3 h1 {
+  font-size: clamp(32px, 3.5vw, 62px);
+  line-height: 1.35;
+}
+@media (min-width: 761px) {
+  .edition .slide3 .scene img {
+    object-position: 77% top;
+  }
+  .edition .slide3 .scene:after {
+    background: linear-gradient(
+      90deg,
+      #fff1dd 4%,
+      #fff1ddf2 26%,
+      #fff1dda6 40%,
+      transparent 56%
+    );
+  }
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  .edition .slide3 .scene img {
+    object-position: 66% top;
+  }
+  .edition .slide3 .scene:after {
+    background: linear-gradient(
+      90deg,
+      #fff1dd 25%,
+      #fff1dddf 40%,
+      transparent 61%
+    );
+  }
+}
+@media (max-width: 760px) {
+  .edition .slide3 .heroText {
+    width: 100%;
+  }
+  .edition .slide3 .scene img {
+    object-position: 96% top;
+  }
+  .edition .slide3 h1,
+  :lang(ta) .edition .slide3 h1 {
+    font-size: clamp(28px, 7.4vw, 42px);
+  }
+  .edition .slide3 em {
+    font-size: clamp(17px, 4.4vw, 23px);
+    margin-top: 8px;
+  }
+  .edition .slide3 p {
+    font-size: 14px;
+  }
+}

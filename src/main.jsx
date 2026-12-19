@@ -224,12 +224,30 @@ function Hero() {
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     ),
     start = useRef(0);
+  const seema =
+    c.leaders.find((l) => l.name[0] === "Seema Athawale") ||
+    defaults.leaders[2];
+  const slides = [
+    c.banners[0],
+    {
+      label: ["National leadership", "தேசியத் தலைமை"],
+      title: seema.name,
+      accent: seema.role,
+      copy: [
+        "Republican Party of India (Athawale)",
+        "இந்திய குடியரசுக் கட்சி (அத்வாலே)",
+      ],
+      image: "/art/seema.webp",
+    },
+    ...c.banners.slice(1),
+  ];
+  const count = slides.length;
   useEffect(() => {
     if (!pause) {
-      const timer = setTimeout(() => select((at + 1) % 3), 7000);
+      const timer = setTimeout(() => select((at + 1) % count), 7000);
       return () => clearTimeout(timer);
     }
-  }, [at, pause]);
+  }, [at, pause, count]);
   const actions = [
     [
       "/register",
@@ -237,6 +255,13 @@ function Hero() {
       t("Become a Member", "உறுப்பினராக இணைய"),
       "/#about",
       t("Explore Our Party", "கட்சியை அறிய"),
+    ],
+    [
+      "/#leadership",
+      UsersRound,
+      t("Meet our leaders", "நமது தலைமை"),
+      "/#contact",
+      t("Contact us", "தொடர்புக்கு"),
     ],
     [
       "/history",
@@ -260,17 +285,19 @@ function Hero() {
       onTouchStart={(e) => (start.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         let d = start.current - e.changedTouches[0].clientX;
-        if (Math.abs(d) > 65) select((at + (d > 0 ? 1 : 2)) % 3);
+        if (Math.abs(d) > 65) select((at + (d > 0 ? 1 : count - 1)) % count);
       }}
       onFocus={(e) => {
         if (e.target.closest(".heroText")) stop(true);
       }}
     >
-      {c.banners.map((b, i) => {
+      {slides.map((b, i) => {
         let [href, I, primary, secondary, alt] = actions[i];
         return (
           <article
-            className={"slide slide" + i + (at === i ? " current" : "")}
+            className={
+              "slide slide" + [0, 3, 1, 2][i] + (at === i ? " current" : "")
+            }
             key={i}
             inert={i !== at}
           >
@@ -280,11 +307,16 @@ function Hero() {
               )}
               <img
                 src={
-                  b.image.startsWith("/api/media/")
+                  i === 1 || b.image.startsWith("/api/media/")
                     ? b.image
-                    : ["/art/leadership.webp", "/art/town.webp", "/art/group.webp"][i]
+                    : [
+                        "/art/trio.webp",
+                        null,
+                        "/art/town.webp",
+                        "/art/group.webp",
+                      ][i]
                 }
-                alt=""
+                alt={i === 1 ? t(...seema.name) : ""}
                 fetchPriority={i ? "low" : "high"}
               />
             </picture>
@@ -312,7 +344,7 @@ function Hero() {
       })}
       <div className="wrap controls">
         <div className="pager">
-          {[0, 1, 2].map((i) => (
+          {slides.map((_, i) => (
             <button
               key={i}
               aria-label={t("Banner ", "படம் ") + (i + 1)}
@@ -331,13 +363,13 @@ function Hero() {
         <div className="row">
           <button
             aria-label={t("Previous slide", "முந்தைய படம்")}
-            onClick={() => select((at + 2) % 3)}
+            onClick={() => select((at + count - 1) % count)}
           >
             <ChevronLeft />
           </button>
           <button
             aria-label={t("Next slide", "அடுத்த படம்")}
-            onClick={() => select((at + 1) % 3)}
+            onClick={() => select((at + 1) % count)}
           >
             <ChevronRight />
           </button>
