@@ -294,8 +294,8 @@ function Register({ session, setSession, correcting }) {
             <h1>{t("Membership registration", "உறுப்பினர் சேர்க்கை")}</h1>
             <p>
               {t(
-                "Registration costs ₹20. Keep your UPI screenshot and 12-digit UTR ready to download your ID card and welcome letter.",
-                "உறுப்பினர் கட்டணம் ₹20. அட்டையையும் வரவேற்புக் கடிதத்தையும் பெற UPI திரைப்பிடிப்பையும் 12 இலக்க UTR எண்ணையும் தயாராக வைத்திருக்கவும்.",
+                "Contribute ₹20 and become a member. To complete registration, upload your UPI payment screenshot and enter the 12-digit UTR.",
+                "₹20 பங்களித்து உறுப்பினராகுங்கள். பதிவை முடிக்க, UPI பரிவர்த்தனையின் திரைப்பிடிப்பைப் பதிவேற்றி, 12 இலக்க UTR எண்ணை உள்ளிடவும்.",
               )}
             </p>
           </div>
@@ -476,8 +476,8 @@ function Register({ session, setSession, correcting }) {
                     <PaymentDestination p={payment} />
                     <p>
                       {t(
-                        "Already paid ₹20? Skip the QR and enter your payment details below.",
-                        "₹20 ஏற்கெனவே செலுத்தியிருந்தால் கீழே கட்டண விவரங்களை மட்டும் சேர்க்கவும்.",
+                        "Already contributed ₹20? Skip the QR and add your payment details below.",
+                        "ஏற்கெனவே ₹20 பங்களித்திருந்தால் கீழே கட்டண விவரங்களை மட்டும் சேர்க்கவும்.",
                       )}
                     </p>
                     <label className="field">

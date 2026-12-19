@@ -23,7 +23,7 @@ export const steps = [
   ["Personal details", "தனிப்பட்ட விவரங்கள்"],
   ["Contact & address", "தொடர்பு மற்றும் முகவரி"],
   ["Declaration", "உறுதிமொழி"],
-  ["₹20 payment", "₹20 கட்டணம்"],
+  ["₹20 contribution", "₹20 பங்களிப்பு"],
 ];
 export const fields = {
   name: ["Full name", "முழுப் பெயர்"],

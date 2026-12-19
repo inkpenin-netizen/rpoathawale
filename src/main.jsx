@@ -499,8 +499,8 @@ function Home() {
               [IdCard, "Add your photo", "புகைப்படத்தைச் சேர்க்கவும்"],
               [
                 ShieldCheck,
-                "Pay ₹20 and add your screenshot and UTR",
-                "₹20 செலுத்தி, திரைப்பிடிப்பையும் UTR எண்ணையும் சேர்க்கவும்",
+                "Contribute ₹20 and add your screenshot and UTR",
+                "₹20 பங்களித்து, திரைப்பிடிப்பையும் UTR எண்ணையும் சேர்க்கவும்",
               ],
               [Download, "Download ID card", "அட்டையைப் பதிவிறக்குக"],
               [
