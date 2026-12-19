@@ -282,3 +282,38 @@
     mask-image: linear-gradient(transparent, black 8%, black 90%, transparent);
   }
 }
+@media (max-width: 760px) {
+  .hero.edition {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .edition .slide,
+  .edition .heroText,
+  .edition .slide .scene {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .edition .heroInner {
+    min-width: 0;
+    width: calc(100% - 32px);
+  }
+  .edition .actions .btn {
+    white-space: normal;
+  }
+  :lang(ta) .edition .actions .btn {
+    font-size: 12px;
+    line-height: 1.6;
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 1151px) {
+  :lang(ta) .edition .heroText {
+    width: 38%;
+  }
+  :lang(ta) .edition .heroText p {
+    max-width: 95%;
+  }
+  :lang(ta) .edition .heroText .btn {
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+}
