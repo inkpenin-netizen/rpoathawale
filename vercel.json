@@ -4,6 +4,23 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "rpoathawale.vercel.app"
+        }
+      ],
+      "missing": [
+        {
+          "type": "cookie",
+          "key": "__Host-rpi-session"
+        }
+      ],
+      "destination": "https://rpiathawaletn.vercel.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
