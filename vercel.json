@@ -1,0 +1,64 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/register",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/register",
+      "permanent": false
+    },
+    {
+      "source": "/status",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/status",
+      "permanent": false
+    },
+    {
+      "source": "/member",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/member",
+      "permanent": false
+    },
+    {
+      "source": "/welcome",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/welcome",
+      "permanent": false
+    },
+    {
+      "source": "/verify",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/verify",
+      "permanent": false
+    },
+    {
+      "source": "/download",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/download",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/admin",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/settings",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/api/settings"
+    },
+    {
+      "source": "/api/media/:id",
+      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/api/media/:id"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/history",
+      "destination": "/index.html"
+    }
+  ]
+}
