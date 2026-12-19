@@ -351,3 +351,20 @@
     padding: 18px 14px;
   }
 }
+@media (min-width: 1121px) and (max-width: 1499px) {
+  :lang(ta) header .wrap {
+    gap: 10px;
+  }
+  :lang(ta) nav {
+    font-size: 0.79rem;
+    gap: 12px;
+  }
+  :lang(ta) header .join {
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 1221px) and (max-width: 1340px) {
+  :lang(ta) nav a[href="/#membership"] {
+    display: none;
+  }
+}
