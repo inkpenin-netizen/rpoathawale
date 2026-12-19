@@ -465,11 +465,11 @@ function Home() {
               <article
                 key={i}
                 className={
-                  l.image === "/img/rpi-A.png" ? "profile wing" : "profile"
+                  l.name[0] === "Seema Athawale" ? "profile wing" : "profile"
                 }
               >
                 <div className={"leaderimg leader" + i}>
-                  <img loading="lazy" src={l.image} alt="" />
+                  <img loading="lazy" src={l.image} alt={t(...l.name)} />
                 </div>
                 <div>
                   <h3>{t(...l.name)}</h3>

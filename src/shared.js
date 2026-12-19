@@ -146,7 +146,7 @@ export const defaults = {
         "Seema Athawale leads the Women’s Wing of the Republican Party of India (Athawale) at the national level.",
         "இந்திய குடியரசுக் கட்சியின் (அத்வாலே) மகளிர் அணியைத் தேசிய அளவில் சீமா அத்வாலே வழிநடத்துகிறார்.",
       ],
-      image: "/img/rpi-A.png",
+      image: "/img/seema-athawale.webp",
     },
   ],
   news: [

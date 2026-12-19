@@ -327,7 +327,9 @@
 }
 #leadership .wing .leaderimg {
   height: auto;
-  width: 84px;
+  width: 156px;
+  margin-block: 18px;
+  border-radius: 14px;
   flex: none;
   margin-left: 26px;
 }
@@ -344,7 +346,7 @@
     align-items: flex-start;
   }
   #leadership .wing .leaderimg {
-    width: 44px;
+    width: clamp(76px, 23vw, 115px);
     margin: 20px 0 0 14px;
   }
   #leadership .wing > div + div {
