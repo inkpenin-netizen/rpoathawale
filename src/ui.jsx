@@ -3,16 +3,21 @@ import { X, LoaderCircle } from "lucide-react";
 export const AppCtx = React.createContext(null);
 export const useApp = () => useContext(AppCtx);
 export async function api(path, body) {
-  const r = await fetch("/api/" + path, {
-    ...(body === undefined
-      ? {}
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Portal": "1" },
-          body: JSON.stringify(body),
-        }),
-    cache: "no-store",
-  });
+  const r = await fetch(
+    path === "settings"
+      ? "/api/settings"
+      : "/api/member?action=" + encodeURIComponent(path),
+    {
+      ...(body === undefined
+        ? {}
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Portal": "1" },
+            body: JSON.stringify(body),
+          }),
+      cache: "no-store",
+    },
+  );
   const data = await r.json().catch(() => ({
     error: [
       "Service unavailable. Please try again.",
@@ -22,6 +27,37 @@ export async function api(path, body) {
   if (!r.ok || data.error)
     throw Object.assign(new Error("Request failed"), { reason: data.error });
   return data;
+}
+export function useAction() {
+  const [busy, set] = useState(false),
+    [error, err] = useState(null),
+    { t } = useApp();
+  return {
+    busy,
+    error: error && (
+      <div role="alert" className="error">
+        {t(...error)}
+      </div>
+    ),
+    reset: () => err(null),
+    run: async (fn) => {
+      if (busy) return;
+      set(true);
+      err(null);
+      try {
+        return await fn();
+      } catch (e) {
+        err(
+          e.reason || [
+            "Unable to complete this request. Please retry.",
+            "மீண்டும் முயற்சிக்கவும்.",
+          ],
+        );
+      } finally {
+        set(false);
+      }
+    },
+  };
 }
 export function Modal({ title, close, children, wide = false }) {
   const el = useRef();

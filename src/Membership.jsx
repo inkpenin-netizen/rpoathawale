@@ -1,0 +1,878 @@
+import GoogleLogin from "./GoogleLogin";
+import React, { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { upiLink } from "./upi";
+import {
+  Check,
+  CheckCircle2,
+  ShieldCheck,
+  LogOut,
+  Save,
+  Copy,
+  Download,
+  Upload,
+  LockKeyhole,
+  RefreshCw,
+  UserRound,
+  Phone,
+  ScanLine,
+  Wallet,
+  ArrowLeft,
+  ImageUp,
+} from "lucide-react";
+import { useApp, api, Button, useAction, Modal, Fallback } from "./ui";
+import {
+  steps,
+  fields,
+  choices,
+  distName,
+  fmt,
+  statuses,
+  dateIN,
+  declarations,
+} from "./shared";
+import { Card, Downloads, getImage } from "./Card";
+import { Photo, photoFile } from "./Photo";
+import "./member.css";
+const validMobile = (x) => /^[6-9]\d{9}$/.test(x);
+export function Status({ state }) {
+  const { t } = useApp();
+  return (
+    <span className={"status " + state}>
+      {t(...(statuses[state] || ["Invalid card", "செல்லாத அட்டை"]))}
+    </span>
+  );
+}
+export function QR({ value, download = false }) {
+  const { t } = useApp(),
+    [src, set] = useState("");
+  useEffect(() => {
+    let stop = false;
+    set("");
+    QRCode.toDataURL(value, {
+      width: 1080,
+      margin: 4,
+      errorCorrectionLevel: "M",
+    }).then((s) => {
+      if (!stop) set(s);
+    });
+    return () => (stop = true);
+  }, [value]);
+  return (
+    <div className="qr">
+      {src && <img alt="QR" src={src} />}
+      {download && src && (
+        <a download="RPI-UPI.png" href={src} className="textbtn">
+          <Download />
+          {t("Download QR code", "QR பதிவிறக்கம்")}
+        </a>
+      )}
+    </div>
+  );
+}
+export function PaymentDestination({ p, preview = false }) {
+  const { t } = useApp(),
+    [copied, copy] = useState(""),
+    a = useAction(),
+    u = upiLink(p);
+  if (!u)
+    return (
+      <div className="notice">
+        {t(
+          "Enter a valid UPI ID, payee name and fee to create the payment QR.",
+          "QR உருவாக்கச் சரியான UPI முகவரி, பெறுநரின் பெயர், தொகை ஆகியவற்றை உள்ளிடவும்.",
+        )}
+      </div>
+    );
+  return (
+    <div className="payee center">
+      <h3>
+        {preview
+          ? t("Payment QR preview", "கட்டண QR முன்னோட்டம்")
+          : t("Scan & pay with UPI", "UPI மூலம் செலுத்தவும்")}{" "}
+        · ₹{p.fee}
+      </h3>
+      <QR key={u} value={u} download />
+      <strong>{p.payee}</strong>
+      <button
+        type="button"
+        className="textbtn"
+        title={t("Copy UPI ID", "UPI முகவரியை நகலெடு")}
+        onClick={() =>
+          a.run(async () => {
+            await navigator.clipboard.writeText(p.upi.trim());
+            copy(p.upi);
+          })
+        }
+      >
+        {p.upi}
+        {copied === p.upi ? <Check /> : <Copy />}
+      </button>
+      {p.gpay && <small>Google Pay · +91 {p.gpay}</small>}
+      {a.error}
+      <p className="small">{t(...p.instructions)}</p>
+      {!preview && (
+        <a className="btn" href={u}>
+          <Wallet />
+          {t("Open UPI app", "UPI செயலியைத் திறக்கவும்")}
+        </a>
+      )}
+    </div>
+  );
+}
+function Field({ name: k, form, set }) {
+  const { t, c } = useApp(),
+    value = form[k] || "",
+    opt = ["instagram", "constituency"].includes(k),
+    type = k === "dob" ? "date" : k === "email" ? "email" : "text";
+  const list =
+    k === "district" ? c.districts.map((s) => [s, distName(s)]) : choices[k];
+  const props = {
+    readOnly: k === "email",
+    required: !opt,
+    value,
+    onChange: (e) => set(k, e.target.value),
+    name: k,
+  };
+  return (
+    <label className={["name", "address"].includes(k) ? "full" : ""}>
+      {t(...fields[k])}
+      {list ? (
+        <select {...props}>
+          <option value="">{t("Select", "தேர்ந்தெடுக்கவும்")}</option>
+          {list.map((o) => (
+            <option value={o[0]} key={o[0]}>
+              {t(...o)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          {...props}
+          type={type}
+          min={k === "dob" ? "1900-01-02" : undefined}
+          max={k === "dob" ? dateIN() : undefined}
+          minLength={["name", "parent"].includes(k) ? 2 : 1}
+          autoComplete={
+            {
+              name: "name",
+              email: "email",
+              address: "street-address",
+              pin: "postal-code",
+              dob: "bday",
+            }[k] || "off"
+          }
+          maxLength={
+            k === "pin"
+              ? 6
+              : ["name", "parent", "instagram"].includes(k)
+                ? 58
+                : 150
+          }
+          pattern={k === "pin" ? "[1-9][0-9]{5}" : undefined}
+          inputMode={k === "pin" ? "numeric" : undefined}
+        />
+      )}
+    </label>
+  );
+}
+export function Review({ form }) {
+  const { t } = useApp();
+  return (
+    <dl className="review">
+      {Object.entries(fields)
+        .filter(([k]) => form[k])
+        .map(([k, v]) => (
+          <div key={k}>
+            <dt>{t(...v)}</dt>
+            <dd>
+              {k === "district"
+                ? t(form[k], distName(form[k]))
+                : k === "dob"
+                  ? fmt(form[k])
+                  : choices[k]
+                    ? t(...choices[k].find((x) => x[0] === form[k]))
+                    : form[k]}
+            </dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+function Steps({ step }) {
+  const { t } = useApp();
+  return (
+    <ol className="steps">
+      {steps.map((l, i) => (
+        <li
+          key={i}
+          className={i === step ? "here" : i < step ? "done" : ""}
+          aria-current={i === step ? "step" : undefined}
+        >
+          <span>{i < step ? <Check /> : i + 1}</span>
+          {t(...l)}
+        </li>
+      ))}
+    </ol>
+  );
+}
+function Register({ session, setSession, correcting }) {
+  const { t, c, lang } = useApp(),
+    r = session.record,
+    [form, update] = useState({
+      ...session.profile,
+      ...(r?.form || session.draft?.form || {}),
+      email: session.profile.email,
+    }),
+    [photo, setPhoto] = useState(r?.photo || session.draft?.photo || ""),
+    [step, go] = useState(0),
+    [accept, tick] = useState(Array(7).fill(false)),
+    [notify, consent] = useState(false),
+    [saved, save] = useState(false),
+    [missing, miss] = useState(false),
+    [validation, invalid] = useState(false),
+    [policy, open] = useState(""),
+    a = useAction();
+  function set(k, v) {
+    save(false);
+    tick(Array(7).fill(false));
+    update((x) => ({ ...x, [k]: v }));
+  }
+  function move(n) {
+    go(n);
+    a.reset();
+    invalid(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function submit(e) {
+    e.preventDefault();
+    invalid(false);
+    if (!photo) {
+      miss(true);
+      return;
+    }
+    if (step < 2) return move(step + 1);
+    a.run(async () => {
+      const x = await api("apply", {
+        form,
+        photo,
+        accept,
+        notify,
+        lang,
+        terms: JSON.stringify([c.terms, c.privacy, declarations]),
+      });
+      setSession({ ...session, ...x });
+      move(3);
+    });
+  }
+  const keys = Object.keys(fields);
+  return (
+    <section className="workpage">
+      <div className="wrap">
+        <div className="row between wraprow">
+          <div>
+            <div className="kicker">
+              {t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு")}
+            </div>
+            <h1>{t("Membership registration", "உறுப்பினர் சேர்க்கை")}</h1>
+          </div>
+        </div>
+        <Steps step={step} />
+        <div className="registration">
+          <div className="stack">
+            <form
+              onSubmit={submit}
+              onInvalid={() => invalid(true)}
+              className="panel stack"
+            >
+              <h2>{t(...steps[step])}</h2>
+              {correcting && <div className="notice">{r.reason}</div>}
+              {step === 0 && (
+                <>
+                  <Photo
+                    photo={photo}
+                    onChange={(v) => {
+                      setPhoto(v);
+                      tick(Array(7).fill(false));
+                      miss(false);
+                      save(false);
+                    }}
+                  />
+                  {missing && (
+                    <div className="error">
+                      {t(
+                        "Add and confirm your photograph.",
+                        "உங்கள் புகைப்படத்தைச் சேர்த்து உறுதிப்படுத்தவும்.",
+                      )}
+                    </div>
+                  )}
+                  <div className="grid2 fields">
+                    {keys.slice(0, 5).map((k) => (
+                      <Field key={k} name={k} form={form} set={set} />
+                    ))}
+                  </div>
+                  <small>
+                    {t(
+                      "Check your details before submitting. Do not enter Aadhaar details.",
+                      "விவரங்களைச் சரிபார்க்கவும். ஆதார் எண்ணை உள்ளிட வேண்டாம்.",
+                    )}
+                  </small>
+                </>
+              )}
+              {step === 1 && (
+                <>
+                  <label>
+                    {t(...fields.mobile)}
+                    <div className="row contactNumber">
+                      <span>+91</span>
+                      <input
+                        required
+                        name="mobile"
+                        type="tel"
+                        autoComplete="tel-national"
+                        inputMode="numeric"
+                        pattern="[6-9][0-9]{9}"
+                        value={form.mobile || ""}
+                        readOnly={correcting}
+                        onChange={(e) =>
+                          set(
+                            "mobile",
+                            e.target.value
+                              .replace(/\D/g, "")
+                              .replace(/^91(?=\d{10}$)/, "")
+                              .slice(0, 10),
+                          )
+                        }
+                      />
+                    </div>
+                    <small>
+                      {t(
+                        "Enter a 10-digit contact number.",
+                        "10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.",
+                      )}
+                    </small>
+                  </label>
+                  <div className="grid2 fields">
+                    {keys.slice(6).map((k) => (
+                      <Field key={k} name={k} form={form} set={set} />
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === 2 && (
+                <>
+                  <div className="row between">
+                    <strong>
+                      {t("Review your application", "விண்ணப்பத்தைச் சரிபார்க்கவும்")}
+                    </strong>
+                    <button
+                      type="button"
+                      className="textbtn"
+                      onClick={() => move(0)}
+                    >
+                      {t("Edit", "திருத்துக")}
+                    </button>
+                  </div>
+                  <Review form={form} />
+                  <div className="actions">
+                    {["terms", "privacy"].map((k) => (
+                      <button
+                        type="button"
+                        key={k}
+                        className="textbtn"
+                        onClick={() => open(k)}
+                      >
+                        {k === "terms"
+                          ? t("Membership terms", "உறுப்பினர் விதிமுறைகள்")
+                          : t("Privacy notice", "தனியுரிமை அறிவிப்பு")}
+                      </button>
+                    ))}
+                  </div>
+                  {policy && (
+                    <Modal
+                      title={
+                        policy === "terms"
+                          ? t("Membership terms", "உறுப்பினர் விதிமுறைகள்")
+                          : t("Privacy notice", "தனியுரிமை அறிவிப்பு")
+                      }
+                      close={() => open("")}
+                    >
+                      <p>{t(...c[policy])}</p>
+                    </Modal>
+                  )}
+                  {declarations.map((d, i) => (
+                    <label className="check" key={i}>
+                      <input
+                        required
+                        type="checkbox"
+                        checked={accept[i]}
+                        onChange={(e) =>
+                          tick(
+                            accept.map((x, j) =>
+                              i === j ? e.target.checked : x,
+                            ),
+                          )
+                        }
+                      />
+                      {t(...d)}
+                    </label>
+                  ))}
+                  <label className="check optional">
+                    <input
+                      type="checkbox"
+                      checked={notify}
+                      onChange={(e) => consent(e.target.checked)}
+                    />
+                    {t(
+                      "Send me application updates by SMS, email or WhatsApp (optional).",
+                      "விண்ணப்ப நிலையை குறுஞ்செய்தி, மின்னஞ்சல் அல்லது WhatsApp வழியாக அனுப்பவும் (விருப்பம்).",
+                    )}
+                  </label>
+                </>
+              )}
+              {validation && (
+                <div className="error">
+                  {t(
+                    "Complete all required fields and check the format.",
+                    "தேவையான விவரங்களைச் சரியாக நிரப்பவும்.",
+                  )}
+                </div>
+              )}
+              {a.error}
+              <div className="actions formbar">
+                {step > 0 && (
+                  <button
+                    type="button"
+                    className="textbtn"
+                    onClick={() => move(step - 1)}
+                  >
+                    {t("Back", "பின்செல்க")}
+                  </button>
+                )}
+                {session.signed && validMobile(form.mobile) && !r && (
+                  <button
+                    type="button"
+                    className="textbtn"
+                    onClick={() =>
+                      a.run(async () => {
+                        await api("draft", { form, photo });
+                        save(true);
+                      })
+                    }
+                  >
+                    <Save />
+                    {saved
+                      ? t("Saved", "சேமிக்கப்பட்டது")
+                      : t("Save draft", "வரைவைச் சேமி")}
+                  </button>
+                )}
+                <Button
+                  type="submit"
+                  busy={a.busy}
+                  disabled={step === 1 && !validMobile(form.mobile)}
+                >
+                  {step === 2
+                    ? t("Complete registration", "பதிவை முடிக்கவும்")
+                    : t("Continue", "தொடரவும்")}
+                </Button>
+              </div>
+            </form>
+          </div>
+          <Card form={form} photo={photo} />
+        </div>
+      </div>
+    </section>
+  );
+}
+function Timeline({ r }) {
+  const { t } = useApp(),
+    current = r.state === "approved" ? 2 : 1;
+  return (
+    <div className="timeline">
+      {[
+        ["Application submitted", "விண்ணப்பம் சமர்ப்பிக்கப்பட்டது"],
+
+        ["ID card issued", "அட்டை வழங்கப்பட்டது"],
+      ].map((o, i) => (
+        <div className={current > i ? "done" : ""} key={i}>
+          <CheckCircle2 />
+          {t(...o)}
+        </div>
+      ))}
+    </div>
+  );
+}
+function Dashboard({ session, setSession }) {
+  const { path, t } = useApp(),
+    r = session.record,
+    [sides, set] = useState(),
+    [dash, toggle] = useState(path === "/status"),
+    [detail, show] = useState(""),
+    [message, write] = useState(""),
+    a = useAction(),
+    approved = r?.state === "approved";
+  useEffect(() => {
+    set(null);
+    if (approved) {
+      let current = true;
+      api("card")
+        .then((response) => {
+          if (current) set(response);
+        })
+        .catch(() => {
+          if (current) set(false);
+        });
+      return () => {
+        current = false;
+      };
+    }
+  }, [r?.version]);
+  const reload = () => a.run(async () => setSession(await api("me")));
+  if (!r)
+    return (
+      <div className="pad wrap narrow stack">
+        <h2>
+          {session.draft
+            ? t("Your draft is saved", "உங்கள் வரைவு சேமிக்கப்பட்டது")
+            : t("No application found", "விண்ணப்பம் இல்லை")}
+        </h2>
+        <a className="btn" href="/register">
+          {session.draft
+            ? t("Resume registration", "பதிவைத் தொடரவும்")
+            : t("New membership", "புதிய உறுப்பினர்")}
+        </a>
+        <Logout />
+      </div>
+    );
+  const heading = approved
+    ? t("Welcome, ", "உங்களை வரவேற்கிறோம், ")
+    : r.state === "review"
+      ? t("Thank you, ", "நன்றி, ")
+      : "";
+  const cardReady = sides && approved;
+  return (
+    <section className="workpage">
+      <div className="wrap stack">
+        <div className="panel welcome">
+          <div>
+            {(!dash || approved) && heading && (
+              <div className="kicker">
+                <CheckCircle2 />
+                {approved
+                  ? t("Congratulations!", "வாழ்த்துகள்!")
+                  : t("Application received", "விண்ணப்பம் பெறப்பட்டது")}
+              </div>
+            )}
+            <h1>
+              {(!dash || approved) && heading}
+              {r.form.name}
+            </h1>
+            <p>
+              {approved
+                ? t(
+                    "Your membership is active. Download your ID card and welcome letter below.",
+                    "உங்கள் உறுப்பினர் பதிவு நிறைவடைந்தது. அட்டையையும் வரவேற்புக் கடிதத்தையும் கீழே பதிவிறக்கலாம்.",
+                  )
+                : r.reason}
+            </p>
+            <Status state={r.state} /> <b>{r.number || r.ref}</b>
+          </div>
+          <img src="/img/athw.webp" alt="Shri Ramdas Athawale" />
+        </div>
+        <div className="registration">
+          <div className="panel stack">
+            <h2>{t("Application status", "விண்ணப்ப நிலை")}</h2>
+            <div className="row person">
+              <img src={r.photo} alt="" />
+              <div>
+                {r.form.name}
+                <small>
+                  {r.ref} · {fmt(r.created)}
+                </small>
+              </div>
+            </div>
+            <Timeline r={r} />
+            {r.reason && <div className="notice">{r.reason}</div>}
+            {["pending", "failed", "correction", "review", "paid"].includes(
+              r.state,
+            ) && (
+              <a className="btn" href="/register">
+                {t("Complete registration", "பதிவை முடிக்கவும்")}
+              </a>
+            )}
+            {approved && sides === false && (
+              <button
+                className="textbtn"
+                onClick={() => a.run(async () => set(await api("card")))}
+              >
+                {t("Retry card download", "மீண்டும் முயற்சிக்கவும்")}
+              </button>
+            )}
+            {cardReady && (
+              <>
+                <p>
+                  {t(
+                    "Thank you for completing your registration with the Republican Party of India (Athawale), Tamil Nadu State Unit.",
+                    "இந்திய குடியரசுக் கட்சி (அத்வாலே), தமிழ்நாடு மாநிலப் பிரிவில் பதிவு செய்தமைக்கு நன்றி.",
+                  )}
+                </p>
+                <Downloads name={r.number} ready={sides} />
+              </>
+            )}
+            {a.error}
+            <div className="actions">
+              <Button busy={a.busy} className="light" onClick={reload}>
+                <RefreshCw />
+                {t("Check status", "நிலையைச் சரிபார்")}
+              </Button>
+              {!dash && (
+                <Button className="light" onClick={() => toggle(true)}>
+                  {t("My dashboard", "என் பக்கம்")}
+                </Button>
+              )}
+            </div>
+            {dash && (
+              <>
+                <Review form={r.form} />
+                {r.utr && (
+                  <button className="textbtn" onClick={() => show("payment")}>
+                    {t("View payment acknowledgement", "கட்டணப் பதிவைக் காண்க")}
+                  </button>
+                )}
+                <button className="textbtn" onClick={() => show("correction")}>
+                  {t("Request profile correction", "திருத்தம் கோருக")}
+                </button>
+                {r.request && <div className="notice">{r.request}</div>}
+              </>
+            )}
+            <div className="row between">
+              <a className="textbtn" href="#contact">
+                <Phone />
+                {t("Contact support", "உதவிக்கு")}
+              </a>
+              <Logout />
+            </div>
+          </div>
+          <Card
+            form={r.form}
+            photo={r.photo}
+            sides={cardReady ? sides.sides : null}
+          />
+        </div>
+        {detail && (
+          <Modal
+            close={() => show("")}
+            title={
+              detail === "payment"
+                ? t("Payment acknowledgement", "கட்டணப் பதிவு")
+                : t("Profile correction", "விவரத் திருத்தம்")
+            }
+          >
+            {detail === "payment" ? (
+              <p>
+                {r.ref}
+                <br />₹{r.fee} · {fmt(r.date)} · UTR {r.utr}
+                <br />
+                {r.verified
+                  ? t("Verified", "சரிபார்க்கப்பட்டது")
+                  : t(
+                      "Proof received. Payment is not yet verified.",
+                      "சான்று பெறப்பட்டது. சரிபார்ப்பு முடியவில்லை.",
+                    )}
+              </p>
+            ) : (
+              <div className="stack">
+                <textarea
+                  value={message}
+                  placeholder={t(
+                    "Describe the correction",
+                    "திருத்தத்தை விவரிக்கவும்",
+                  )}
+                  maxLength={600}
+                  onChange={(e) => write(e.target.value)}
+                />
+                {a.error}
+                <Button
+                  busy={a.busy}
+                  disabled={message.trim().length < 5}
+                  onClick={() =>
+                    a.run(async () => {
+                      await api("request", { message });
+                      show("");
+                      setSession(await api("me"));
+                    })
+                  }
+                >
+                  {t("Send request", "கோரிக்கையை அனுப்பு")}
+                </Button>
+              </div>
+            )}
+          </Modal>
+        )}
+      </div>
+    </section>
+  );
+}
+function Logout() {
+  const { t } = useApp();
+  return (
+    <button
+      className="textbtn"
+      onClick={async () => {
+        await api("logout", {});
+        location.replace("/");
+      }}
+    >
+      <LogOut />
+      {t("Log out", "வெளியேறு")}
+    </button>
+  );
+}
+export async function scan(file) {
+  const image = await getImage(await photoFile(file, 1600)),
+    c = document.createElement("canvas");
+  c.width = image.width;
+  c.height = image.height;
+  let g = c.getContext("2d");
+  g.drawImage(image, 0, 0);
+  const jsQR = (await import("jsqr")).default;
+  const result = jsQR(
+    g.getImageData(0, 0, c.width, c.height).data,
+    c.width,
+    c.height,
+  );
+  if (!result)
+    throw {
+      reason: [
+        "No QR code found. Try a clearer photo.",
+        "QR குறியீடு கிடைக்கவில்லை. தெளிவான படத்தைப் பயன்படுத்தவும்.",
+      ],
+    };
+  return result.data;
+}
+function Verify() {
+  const { t } = useApp(),
+    [value, enter] = useState(location.hash.slice(1)),
+    [r, set] = useState(),
+    a = useAction();
+  function verify(v) {
+    return a.run(async () => {
+      set(null);
+      const code = v.trim().split("#").pop();
+      if (!/^[a-f0-9]{48}$/.test(code)) return set({ state: "invalid" });
+      set(await api("verify", { token: code }));
+    });
+  }
+  useEffect(() => {
+    if (value) verify(value);
+  }, []);
+  return (
+    <section className="workpage">
+      <div className="panel stack centered">
+        <ScanLine size={48} />
+        <h2>{t("Verify membership", "உறுப்பினர் சரிபார்ப்பு")}</h2>
+        <small>
+          {t(
+            "Scan the verification QR with your phone camera, upload a photo of the code or paste its link.",
+            "QR குறியீட்டை கைபேசியில் ஸ்கேன் செய்யவும், படத்தைப் பதிவேற்றவும் அல்லது இணைப்பை உள்ளிடவும்.",
+          )}
+        </small>
+        <label className="fileLabel">
+          <ImageUp />
+          {t("Read QR from image", "படத்திலிருந்து QR படிக்கவும்")}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={async (e) => {
+              const f = e.target.files[0];
+              if (f)
+                await a.run(async () => {
+                  const value = await scan(f);
+                  enter(value);
+                  const tok = value.split("#").pop();
+                  set(
+                    /^[a-f0-9]{48}$/.test(tok)
+                      ? await api("verify", { token: tok })
+                      : { state: "invalid" },
+                  );
+                });
+            }}
+          />
+        </label>
+        <label>
+          {t("Verification link or code", "சரிபார்ப்பு இணைப்பு அல்லது குறியீடு")}
+          <input value={value} onChange={(e) => enter(e.target.value)} />
+        </label>
+        <Button disabled={!value} busy={a.busy} onClick={() => verify(value)}>
+          {t("Verify membership", "சரிபார்க்கவும்")}
+        </Button>
+        {a.error}
+        {r && (
+          <div className="notice" role="status">
+            <Status state={r.state} /> {r.number} {r.expiry && fmt(r.expiry)}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+export default function Membership() {
+  const { path, t } = useApp(),
+    [session, set] = useState(null),
+    [error, fail] = useState(false);
+  useEffect(() => {
+    if (path !== "/verify")
+      api("me")
+        .then(set)
+        .catch(() => fail(true));
+  }, []);
+  if (path === "/verify") return <Verify />;
+  if (error)
+    return (
+      <div className="pad wrap narrow stack">
+        <h2>{t("Unable to load your account.", "கணக்கைத் திறக்க முடியவில்லை.")}</h2>
+        <a className="btn" href={path}>
+          {t("Try again", "மீண்டும் முயலவும்")}
+        </a>
+      </div>
+    );
+  if (!session) return <Fallback />;
+  if (
+    session.signed &&
+    path === "/register" &&
+    (!session.record ||
+      ["pending", "failed", "correction", "review", "paid"].includes(
+        session.record.state,
+      ))
+  )
+    return (
+      <Register
+        session={session}
+        setSession={set}
+        correcting={session.record?.state === "correction"}
+      />
+    );
+  if (session.signed) return <Dashboard session={session} setSession={set} />;
+  return (
+    <section className="workpage">
+      <div className="panel stack centered">
+        <LockKeyhole size={36} />
+        <h2>
+          {path === "/download"
+            ? t("Download ID card", "அட்டை பதிவிறக்கம்")
+            : path === "/status"
+              ? t("Application status", "விண்ணப்ப நிலை")
+              : t("Member login", "உறுப்பினர் உள்நுழைவு")}
+        </h2>
+        <small>
+          {t(
+            "Use the same account to register and download your ID card and welcome letter.",
+            "பதிவு செய்து அட்டையையும் வரவேற்புக் கடிதத்தையும் பதிவிறக்க அதே கணக்கைப் பயன்படுத்தவும்.",
+          )}
+        </small>
+        <GoogleLogin onLogin={set} />
+      </div>
+    </section>
+  );
+}

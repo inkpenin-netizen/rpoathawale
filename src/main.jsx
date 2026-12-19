@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, Suspense } from "react";
+import React, { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Phone,
@@ -38,6 +38,7 @@ import "@fontsource-variable/noto-sans-tamil/index.css";
 import "@fontsource/lora/latin-600.css";
 import "@fontsource/lora/latin-700.css";
 import "./style.css";
+const Membership = lazy(() => import("./Membership"));
 const nav = [
   ["/", "Home", "முகப்பு"],
   ["/#about", "About Us", "எங்களைப் பற்றி"],
@@ -650,6 +651,14 @@ function App() {
               </h1>
               <p>{t(...c[path.slice(1)])}</p>
             </section>
+          ) : [
+              "/member",
+              "/register",
+              "/download",
+              "/status",
+              "/welcome",
+            ].includes(path) ? (
+            <Membership />
           ) : (
             <div className="wrap pad">
               <h2>{t("Page not found", "பக்கம் கிடைக்கவில்லை")}</h2>

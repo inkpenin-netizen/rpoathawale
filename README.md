@@ -2,6 +2,6 @@
 
 English and Tamil public website for Vercel. Run `npm ci` and `npm run build` with Node 22. The output directory is `dist`.
 
-The existing [membership portal](https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/register) handles sign-in, registration, verification, administration and PDF downloads. These routes redirect to the portal so members keep their existing accounts and records. Keep the portal online. Only public settings and public media are proxied.
+Vercel serves the registration form and downloads. The membership API validates Google identity tokens for the web client configured in GOOGLE_CLIENT_ID on the portal. Authorize https://rpoathawale.vercel.app as a JavaScript origin. Existing ChatGPT accounts use the original portal. The two identity providers have separate member identifiers. No client secret is required.
 
 No member records, uploaded photos, server secrets or database exports belong in this repository.

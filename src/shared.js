@@ -7,6 +7,56 @@ const ta =
     "|",
   );
 export const distName = (n) => ta[districts.indexOf(n)] || n;
+export const statuses = {
+  pending: ["Payment pending", "கட்டணம் நிலுவையில் உள்ளது"],
+  review: ["Under verification", "சரிபார்ப்பில் உள்ளது"],
+  paid: ["Payment verified", "கட்டணம் சரிபார்க்கப்பட்டது"],
+  correction: ["Correction required", "திருத்தம் தேவை"],
+  failed: ["Payment rejected", "கட்டணம் நிராகரிக்கப்பட்டது"],
+  approved: ["Active", "செயலில் உள்ளது"],
+  rejected: ["Application rejected", "விண்ணப்பம் நிராகரிக்கப்பட்டது"],
+  suspended: ["Suspended", "இடைநிறுத்தப்பட்டுள்ளது"],
+  cancelled: ["Cancelled", "ரத்து செய்யப்பட்டது"],
+  expired: ["Expired", "காலாவதியானது"],
+};
+export const steps = [
+  ["Personal details", "தனிப்பட்ட விவரங்கள்"],
+  ["Contact & address", "தொடர்பு மற்றும் முகவரி"],
+  ["Declaration", "உறுதிமொழி"],
+];
+export const fields = {
+  name: ["Full name", "முழுப் பெயர்"],
+  relation: ["Relationship", "உறவுமுறை"],
+  parent: ["Parent or guardian name", "பெற்றோர் அல்லது பாதுகாவலர் பெயர்"],
+  dob: ["Date of birth", "பிறந்த தேதி"],
+  gender: ["Gender", "பாலினம்"],
+  mobile: ["Mobile number", "கைபேசி எண்"],
+  email: ["Email address", "மின்னஞ்சல் முகவரி"],
+  instagram: ["Instagram ID (optional)", "இன்ஸ்டாகிராம் ஐடி (விருப்பம்)"],
+  address: ["Residential address", "வீட்டு முகவரி"],
+  district: ["District", "மாவட்டம்"],
+  taluk: ["Taluk", "வட்டம்"],
+  city: ["City, town or village", "நகரம் அல்லது கிராமம்"],
+  pin: ["PIN code", "அஞ்சல் குறியீடு"],
+  constituency: [
+    "Assembly constituency (optional)",
+    "சட்டமன்றத் தொகுதி (விருப்பம்)",
+  ],
+};
+export const choices = {
+  relation: [
+    ["Son of", "மகன்"],
+    ["Daughter of", "மகள்"],
+    ["Ward of", "பாதுகாப்பில் உள்ளவர்"],
+    ["Other", "மற்றவை"],
+  ],
+  gender: [
+    ["Male", "ஆண்"],
+    ["Female", "பெண்"],
+    ["Non-binary", "இருமையற்றவர்"],
+    ["Prefer not to say", "குறிப்பிட விரும்பவில்லை"],
+  ],
+};
 export const defaults = {
   phone: "6382565435",
   phone2: "8097046691",
@@ -168,3 +218,49 @@ export const defaults = {
     ],
   },
 };
+export const paymentDefault = {
+  fee: 20,
+  gpay: "",
+  upi: "",
+  payee: "",
+  enabled: false,
+  approved: false,
+  instructions: [
+    "Check the payee and amount in your UPI app before paying.",
+    "கட்டணம் செலுத்தும் முன் பெறுநரின் பெயரையும் தொகையையும் சரிபார்க்கவும்.",
+  ],
+};
+export const dateIN = () =>
+  new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+export const fmt = (s) =>
+  s ? s.slice(0, 10).split("-").reverse().join("/") : "—";
+export const declarations = [
+  [
+    "I voluntarily apply to become a member of the Republican Party of India (Athawale), Tamil Nadu.",
+    "இந்திய குடியரசுக் கட்சி (அத்வாலே) தமிழ்நாடு பிரிவில் எனது முழு விருப்பத்துடன் உறுப்பினராக இணைய விண்ணப்பிக்கிறேன்.",
+  ],
+  [
+    "I agree to uphold the principles, constitution, rules and regulations of the party.",
+    "கட்சியின் கொள்கைகள், சட்டதிட்டங்கள் மற்றும் விதிமுறைகளை மதித்துப் பின்பற்றுவேன் என்று உறுதியளிக்கிறேன்.",
+  ],
+  [
+    "I undertake to perform my responsibilities with honesty, integrity, sincerity and discipline.",
+    "எனது பொறுப்புகளை நேர்மை, உண்மை, அர்ப்பணிப்பு மற்றும் ஒழுக்கத்துடன் நிறைவேற்றுவேன் என்று உறுதியளிக்கிறேன்.",
+  ],
+  [
+    "I agree to respect the Constitution of India and uphold the values of equality, social justice and human dignity.",
+    "இந்திய அரசியலமைப்பை மதித்து, சமத்துவம், சமூக நீதி மற்றும் மனித கண்ணியம் ஆகிய விழுமியங்களைப் பேணுவேன்.",
+  ],
+  [
+    "I declare that the information provided by me is true and correct to the best of my knowledge.",
+    "நான் வழங்கிய அனைத்து தகவல்களும் எனது அறிவுக்கு எட்டியவரை உண்மையானவை என்று உறுதியளிக்கிறேன்.",
+  ],
+  [
+    "I understand that my membership becomes active when I complete registration.",
+    "பதிவை முடித்தவுடன் எனது உறுப்பினர் பதிவு செயல்படுத்தப்படும் என்பதை அறிந்துள்ளேன்.",
+  ],
+  [
+    "I have read and accepted the membership terms and privacy notice and consent to the processing of my information for membership administration.",
+    "உறுப்பினர் விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையைப் படித்து ஏற்றுக்கொண்டேன். உறுப்பினர் நிர்வாகத்திற்காக எனது தகவல்களைப் பயன்படுத்தச் சம்மதிக்கிறேன்.",
+  ],
+];
