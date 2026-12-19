@@ -58,10 +58,41 @@ test("Open form and private downloads", async (t) => {
 });
 
 test("Allowed production domains must match the browser origin", async () => {
-  for (const host of ["rpiathawaletn.vercel.app", "rpoathawale.vercel.app", "example.org"]) {
-    const headers = { host, origin: "https://" + host, "x-portal": "1", "content-type": "application/json" };
-    assert.equal((await call("forget", "POST", { headers })).code, host === "example.org" ? 403 : 200);
+  for (const host of [
+    "rpiathawaletn.vercel.app",
+    "rpoathawale.vercel.app",
+    "example.org",
+  ]) {
+    const headers = {
+      host,
+      origin: "https://" + host,
+      "x-portal": "1",
+      "content-type": "application/json",
+    };
+    assert.equal(
+      (await call("forget", "POST", { headers })).code,
+      host === "example.org" ? 403 : 200,
+    );
     headers.origin = "https://another.example.org";
     assert.equal((await call("forget", "POST", { headers })).code, 403);
   }
+});
+test("Public QR checks send only the token and return limited card data", async (t) => {
+  const token = "a".repeat(48);
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.ok(url.endsWith("/api/verify"));
+    assert.deepEqual(JSON.parse(options.body), { token });
+    assert.equal(options.headers["X-RPI-Guest"], undefined);
+    return Response.json({
+      state: "approved",
+      number: "TEST",
+      expiry: null,
+      private: true,
+    });
+  });
+  assert.equal((await call("verify", "POST")).code, 400);
+  assert.deepEqual(
+    (await call("verify", "POST", { body: { token, extra: true } })).data,
+    { state: "approved", number: "TEST", expiry: null },
+  );
 });

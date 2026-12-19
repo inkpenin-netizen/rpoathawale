@@ -38,11 +38,6 @@
       "permanent": false
     },
     {
-      "source": "/verify",
-      "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/verify",
-      "permanent": false
-    },
-    {
       "source": "/admin",
       "destination": "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/admin",
       "permanent": false
@@ -87,6 +82,10 @@
     },
     {
       "source": "/download",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify",
       "destination": "/index.html"
     }
   ]

@@ -500,7 +500,11 @@ function Home() {
             {[
               [ClipboardCheck, "Register online", "இணையத்தில் பதிவு செய்க"],
               [IdCard, "Add your photo", "புகைப்படத்தைச் சேர்க்கவும்"],
-              [ShieldCheck, "Confirm your details", "விவரங்களை உறுதிசெய்க"],
+              [
+                ShieldCheck,
+                "Pay ₹20 and add your screenshot and UTR",
+                "₹20 செலுத்தி, திரைப்பிடிப்பையும் UTR எண்ணையும் சேர்க்கவும்",
+              ],
               [Download, "Download ID card", "அட்டையைப் பதிவிறக்குக"],
               [
                 Download,
@@ -657,6 +661,7 @@ function App() {
               "/download",
               "/status",
               "/welcome",
+              "/verify",
             ].includes(path) ? (
             <Membership />
           ) : (

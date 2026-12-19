@@ -215,8 +215,13 @@ function Steps({ step }) {
   );
 }
 function Register({ session, setSession, correcting }) {
-  const { t, c, lang } = useApp(),
+  const { t, c, lang, payment, refresh } = useApp(),
     r = session.record,
+    reuse = r?.utr && r.state !== "failed",
+    [utr, setUtr] = useState(""),
+    [screenshot, setScreenshot] = useState(""),
+    [reading, setReading] = useState(false),
+    [badFile, setBadFile] = useState(false),
     [form, update] = useState(r?.form || session.draft?.form || {}),
     [photo, setPhoto] = useState(r?.photo || session.draft?.photo || ""),
     [step, go] = useState(0),
@@ -246,18 +251,21 @@ function Register({ session, setSession, correcting }) {
       miss(true);
       return;
     }
-    if (step < 2) return move(step + 1);
+    if (step < 3) return move(step + 1);
+    if (!reuse && (!payment || !screenshot || reading || !/^\d{12}$/.test(utr)))
+      return invalid(true);
     a.run(async () => {
       const x = await api("apply", {
         form,
         photo,
         accept,
+        ...(reuse ? {} : { utr, screenshot, upi: payment.upi }),
         notify,
         lang,
         terms: JSON.stringify([c.terms, c.privacy, declarations]),
       });
       setSession({ ...session, ...x });
-      move(3);
+      window.scrollTo(0, 0);
     });
   }
   const keys = Object.keys(fields);
@@ -272,8 +280,8 @@ function Register({ session, setSession, correcting }) {
             <h1>{t("Membership registration", "உறுப்பினர் சேர்க்கை")}</h1>
             <p>
               {t(
-                "Add your photo and details to get your ID card and welcome letter.",
-                "உறுப்பினர் அட்டையையும் வரவேற்புக் கடிதத்தையும் பெற உங்கள் புகைப்படத்தையும் விவரங்களையும் சேர்க்கவும்.",
+                "Registration costs ₹20. Keep your UPI screenshot and 12-digit UTR ready to download your ID card and welcome letter.",
+                "உறுப்பினர் கட்டணம் ₹20. அட்டையையும் வரவேற்புக் கடிதத்தையும் பெற UPI திரைப்பிடிப்பையும் 12 இலக்க UTR எண்ணையும் தயாராக வைத்திருக்கவும்.",
               )}
             </p>
           </div>
@@ -431,6 +439,103 @@ function Register({ session, setSession, correcting }) {
                   </label>
                 </>
               )}
+              {step === 3 &&
+                (reuse ? (
+                  <p>
+                    {t(
+                      "Payment details already received. Do not pay again.",
+                      "கட்டண விவரங்கள் பெறப்பட்டன. மீண்டும் செலுத்த வேண்டாம்.",
+                    )}
+                  </p>
+                ) : !payment ? (
+                  <div className="notice">
+                    {t(
+                      "Payment details could not load. If you already paid, please do not pay again.",
+                      "கட்டண விவரங்கள் கிடைக்கவில்லை. ஏற்கெனவே செலுத்தியிருந்தால் மீண்டும் செலுத்த வேண்டாம்.",
+                    )}
+                    <button type="button" className="textbtn" onClick={refresh}>
+                      {t("Retry", "மீண்டும் முயலவும்")}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <PaymentDestination p={payment} />
+                    <p>
+                      {t(
+                        "Already paid ₹20? Skip the QR and enter your payment details below.",
+                        "₹20 ஏற்கெனவே செலுத்தியிருந்தால் கீழே கட்டண விவரங்களை மட்டும் சேர்க்கவும்.",
+                      )}
+                    </p>
+                    <label className="field">
+                      {t(
+                        "UPI UTR number (12 digits)",
+                        "UPI UTR எண் (12 இலக்கங்கள்)",
+                      )}{" "}
+                      *
+                      <input
+                        required
+                        inputMode="numeric"
+                        pattern="[0-9]{12}"
+                        autoComplete="off"
+                        value={utr}
+                        onChange={(e) =>
+                          setUtr(e.target.value.replace(/\s/g, ""))
+                        }
+                      />
+                    </label>
+                    <label className="field">
+                      {t("Payment screenshot", "கட்டணத் திரைப்பிடிப்பு")} *
+                      <small>
+                        {t(
+                          "Show the amount and UTR. Hide your balance and unrelated transactions.",
+                          "தொகையும் UTR எண்ணும் தெரிய வேண்டும். இருப்பையும் பிற பரிவர்த்தனைகளையும் மறைக்கவும்.",
+                        )}
+                      </small>
+                      <input
+                        type="file"
+                        required={!screenshot}
+                        disabled={reading}
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={async (e) => {
+                          const file = e.target.files[0];
+                          if (!file) return;
+                          e.target.value = "";
+                          setReading(true);
+                          setBadFile(false);
+                          setScreenshot("");
+                          try {
+                            let src = await photoFile(file, 1600);
+                            if (src.length + photo.length > 4100000)
+                              src = await photoFile(file, 1100);
+                            if (src.length + photo.length > 4100000)
+                              throw new Error();
+                            setScreenshot(src);
+                          } catch {
+                            setBadFile(true);
+                          } finally {
+                            setReading(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    {badFile && (
+                      <p role="alert" className="error">
+                        {t(
+                          "Select a smaller JPG, PNG or WebP screenshot up to 15 MB.",
+                          "15 MB வரை சிறிய JPG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்.",
+                        )}
+                      </p>
+                    )}
+                    {screenshot && (
+                      <div className="row">
+                        <img width="64" alt="" src={screenshot} />
+                        <strong>
+                          {t("Screenshot attached", "திரைப்பிடிப்பு இணைக்கப்பட்டது")}
+                        </strong>
+                      </div>
+                    )}
+                  </>
+                ))}
               {validation && (
                 <div className="error">
                   {t(
@@ -450,7 +555,7 @@ function Register({ session, setSession, correcting }) {
                     {t("Back", "பின்செல்க")}
                   </button>
                 )}
-                {validMobile(form.mobile) && !r && (
+                {validMobile(form.mobile) && !r && step < 3 && (
                   <button
                     type="button"
                     className="textbtn"
@@ -470,9 +575,12 @@ function Register({ session, setSession, correcting }) {
                 <Button
                   type="submit"
                   busy={a.busy}
-                  disabled={step === 1 && !validMobile(form.mobile)}
+                  disabled={
+                    (step === 1 && !validMobile(form.mobile)) ||
+                    (step === 3 && !reuse && (reading || !payment))
+                  }
                 >
-                  {step === 2
+                  {step === 3
                     ? t("Complete registration", "பதிவை முடிக்கவும்")
                     : t("Continue", "தொடரவும்")}
                 </Button>

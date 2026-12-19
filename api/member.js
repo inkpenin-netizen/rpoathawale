@@ -13,7 +13,7 @@ export default async function member(req, res) {
   if (
     !(
       post
-        ? ["apply", "draft", "request", "forget"]
+        ? ["apply", "draft", "request", "forget", "verify"]
         : req.method === "GET"
           ? ["me", "card"]
           : []
@@ -22,12 +22,28 @@ export default async function member(req, res) {
     return res.status(405).end();
   if (
     post &&
-    (!["rpiathawaletn.vercel.app", "rpoathawale.vercel.app"].includes(req.headers.host) ||
+    (!["rpiathawaletn.vercel.app", "rpoathawale.vercel.app"].includes(
+      req.headers.host,
+    ) ||
       req.headers.origin !== "https://" + req.headers.host ||
       req.headers["x-portal"] !== "1" ||
       req.headers["content-type"] !== "application/json")
   )
     return res.status(403).end();
+  if (path === "verify") {
+    const token = req.body?.token;
+    if (typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token))
+      return res.status(400).end();
+    const result = await fetch(portal + "/api/verify", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ token }),
+      redirect: "error",
+    });
+    if (!result.ok) return res.status(result.status).end();
+    const { state, number, expiry } = await result.json();
+    return res.json({ state, number, expiry });
+  }
   let key = req.cookies?.["__Host-rpi-session"];
   const valid = (k) => /^[0-9a-f]{64}$/.test(k || "");
   if (!valid(key)) {
