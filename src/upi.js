@@ -12,6 +12,19 @@ export function upiLink(p) {
     p.fee > 100000
   )
     return "";
+  // Keep the original SBI merchant payload byte-for-byte, including its blank amount.
+  if (p.merchantQR) {
+    const merchant = importUPI(p.merchantQR);
+    if (merchant?.upi !== vpa || merchant.payee !== payee) return "";
+    const params = new URL(p.merchantQR).searchParams;
+    if (
+      params.get("cu") !== "INR" ||
+      params.get("am") !== "" ||
+      !params.get("sign")
+    )
+      return "";
+    return p.merchantQR;
+  }
   return (
     "upi://pay?pa=" +
     encodeURIComponent(vpa) +
