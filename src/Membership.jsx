@@ -867,8 +867,8 @@ export default function Membership() {
         </h2>
         <small>
           {t(
-            "Use the same account to register and download your ID card and welcome letter.",
-            "பதிவு செய்து அட்டையையும் வரவேற்புக் கடிதத்தையும் பதிவிறக்க அதே கணக்கைப் பயன்படுத்தவும்.",
+            "Use your Google account to register and download your ID card and welcome letter.",
+            "பதிவு செய்து அட்டையையும் வரவேற்புக் கடிதத்தையும் பதிவிறக்க உங்கள் Google கணக்கைப் பயன்படுத்தவும்.",
           )}
         </small>
         <GoogleLogin onLogin={set} />

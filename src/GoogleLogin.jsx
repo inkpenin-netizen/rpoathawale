@@ -84,22 +84,13 @@ export default function GoogleLogin({ onLogin }) {
         </>
       )}
       {!googleClientId && (
-        <p>
+        <p role="status">
           {t(
-            "To register now, select Sign in with ChatGPT, then Continue with Google if prompted.",
-            "பதிவு செய்ய ChatGPT மூலம் உள்நுழைந்து, கேட்கப்பட்டால் Continue with Google என்பதைத் தேர்ந்தெடுக்கவும்.",
+            "Google sign-in is temporarily unavailable. Please try again later.",
+            "Google உள்நுழைவு தற்காலிகமாகக் கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
           )}
         </p>
       )}
-      <a
-        className={googleClientId ? "textbtn" : "btn"}
-        href={"https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site/signin-with-chatgpt?return_to=" + encodeURIComponent(path)}
-      >
-        {t(
-          "Sign in with ChatGPT",
-          "ChatGPT மூலம் உள்நுழையவும்",
-        )}
-      </a>
     </>
   );
 }
