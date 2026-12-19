@@ -131,15 +131,6 @@ export const defaults = {
       image: "/img/athw.webp",
     },
     {
-      name: ["M.A. Soosai", "எம். ஏ. சூசை"],
-      role: ["Tamil Nadu State President", "தமிழ்நாடு மாநிலத் தலைவர்"],
-      bio: [
-        "M.A. Soosai coordinates the party’s work with districts and members across Tamil Nadu.",
-        "எம். ஏ. சூசை தமிழகம் முழுவதும் மாவட்டங்கள் மற்றும் உறுப்பினர்களுடன் கட்சிப் பணிகளை ஒருங்கிணைக்கிறார்.",
-      ],
-      image: "/img/Fr.jpg",
-    },
-    {
       name: ["Seema Athawale", "சீமா அத்வாலே"],
       role: ["National Women’s Wing President", "தேசிய மகளிர் அணித் தலைவர்"],
       bio: [
@@ -147,6 +138,15 @@ export const defaults = {
         "இந்திய குடியரசுக் கட்சியின் (அத்வாலே) மகளிர் அணியைத் தேசிய அளவில் சீமா அத்வாலே வழிநடத்துகிறார்.",
       ],
       image: "/img/seema-athawale.webp",
+    },
+    {
+      name: ["M.A. Soosai", "எம். ஏ. சூசை"],
+      role: ["Tamil Nadu State President", "தமிழ்நாடு மாநிலத் தலைவர்"],
+      bio: [
+        "M.A. Soosai coordinates the party’s work with districts and members across Tamil Nadu.",
+        "எம். ஏ. சூசை தமிழகம் முழுவதும் மாவட்டங்கள் மற்றும் உறுப்பினர்களுடன் கட்சிப் பணிகளை ஒருங்கிணைக்கிறார்.",
+      ],
+      image: "/img/Fr.jpg",
     },
   ],
   news: [

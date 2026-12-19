@@ -282,7 +282,7 @@ function Hero() {
                 src={
                   b.image.startsWith("/api/media/")
                     ? b.image
-                    : ["/art/trio.webp", "/art/town.webp", "/art/group.webp"][i]
+                    : ["/art/leadership.webp", "/art/town.webp", "/art/group.webp"][i]
                 }
                 alt=""
                 fetchPriority={i ? "low" : "high"}
@@ -462,12 +462,7 @@ function Home() {
           <h2>{t("Inspiration & leadership", "வழிகாட்டிகளும் தலைவர்களும்")}</h2>
           <div className="grid3">
             {c.leaders.map((l, i) => (
-              <article
-                key={i}
-                className={
-                  l.name[0] === "Seema Athawale" ? "profile wing" : "profile"
-                }
-              >
+              <article key={i} className="profile">
                 <div className={"leaderimg leader" + i}>
                   <img loading="lazy" src={l.image} alt={t(...l.name)} />
                 </div>
