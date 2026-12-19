@@ -122,7 +122,7 @@ export function PaymentDestination({ p, preview = false }) {
 function Field({ name: k, form, set }) {
   const { t, c } = useApp(),
     value = form[k] || "",
-    opt = ["email", "instagram", "constituency"].includes(k),
+    opt = ["instagram", "constituency"].includes(k),
     type = k === "dob" ? "date" : k === "email" ? "email" : "text";
   const list =
     k === "district" ? c.districts.map((s) => [s, distName(s)]) : choices[k];
@@ -167,9 +167,23 @@ function Field({ name: k, form, set }) {
                 ? 58
                 : 150
           }
-          pattern={k === "pin" ? "[1-9][0-9]{5}" : undefined}
+          pattern={
+            k === "pin"
+              ? "[1-9][0-9]{5}"
+              : k === "email"
+                ? "[^@ ]+@[^@ ]+[.][A-Za-z]{2,}"
+                : undefined
+          }
           inputMode={k === "pin" ? "numeric" : undefined}
         />
+      )}
+      {k === "email" && (
+        <small>
+          {t(
+            "We use this address for your welcome email and private download link. Check it before payment.",
+            "வரவேற்பு மின்னஞ்சலும் தனிப்பட்ட பதிவிறக்க இணைப்பும் பெற இந்த முகவரியைச் சரிபார்க்கவும்.",
+          )}
+        </small>
       )}
     </label>
   );
@@ -668,7 +682,7 @@ function Dashboard({ session, setSession }) {
               <div className="kicker">
                 <CheckCircle2 />
                 {approved
-                  ? t("Congratulations!", "வாழ்த்துகள்!")
+                  ? t("Thank you for registering", "பதிவு செய்தமைக்கு நன்றி")
                   : t("Application received", "விண்ணப்பம் பெறப்பட்டது")}
               </div>
             )}
@@ -686,11 +700,28 @@ function Dashboard({ session, setSession }) {
             </p>
             <Status state={r.state} /> <b>{r.number || r.ref}</b>
           </div>
-          <img src="/img/athw.webp" alt="Shri Ramdas Athawale" />
+          <img src="/art/group.webp" alt="" />
         </div>
         <div className="registration">
           <div className="panel stack">
-            <h2>{t("Application status", "விண்ணப்ப நிலை")}</h2>
+            <h2>
+              {approved
+                ? t("Your membership documents", "உங்கள் உறுப்பினர் ஆவணங்கள்")
+                : t("Application status", "விண்ணப்ப நிலை")}
+            </h2>
+            {approved && session.delivery && (
+              <div role="status" className="delivery">
+                {session.delivery === "accepted"
+                  ? t(
+                      "A welcome email with a private 24-hour download link was sent to ",
+                      "24 மணிநேரம் செல்லுபடியாகும் தனிப்பட்ட பதிவிறக்க இணைப்பு அனுப்பப்பட்ட முகவரி ",
+                    ) + r.form.email
+                  : t(
+                      "Email delivery is unavailable. Save both PDFs below before leaving this page.",
+                      "மின்னஞ்சல் அனுப்ப இயலவில்லை. இப்பக்கத்தை விட்டு வெளியேறும் முன் இரண்டு PDF கோப்புகளையும் சேமிக்கவும்.",
+                    )}
+              </div>
+            )}
             <div className="row person">
               <img src={r.photo} alt="" />
               <div>
@@ -940,16 +971,79 @@ function Verify() {
     </section>
   );
 }
+function EmailDocuments() {
+  const { t } = useApp(),
+    [docs, set] = useState(null);
+  useEffect(() => {
+    let active = true;
+    Promise.resolve()
+      .then(() =>
+        api("documents", {
+          ticket: decodeURIComponent(location.hash.slice(1)),
+        }),
+      )
+      .then((data) => {
+        if (active) set(data);
+      })
+      .catch(() => {
+        if (active) set(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (docs === null) return <Fallback />;
+  return (
+    <section className="workpage">
+      <div className="wrap narrow panel stack">
+        {docs ? (
+          <>
+            <div className="kicker">
+              {t("Membership confirmed", "உறுப்பினர் பதிவு உறுதியானது")}
+            </div>
+            <h1>
+              {t("Welcome, ", "வரவேற்கிறோம், ")}
+              {docs.letter.name}
+            </h1>
+            <p>
+              {t(
+                "Thank you for registering. Save your ID card and welcome letter on a personal device.",
+                "பதிவு செய்தமைக்கு நன்றி. அட்டையையும் வரவேற்புக் கடிதத்தையும் உங்கள் சாதனத்தில் சேமிக்கவும்.",
+              )}
+            </p>
+            <Downloads name={docs.letter.number} ready={docs} />
+          </>
+        ) : (
+          <>
+            <h1>
+              {t("Unable to open documents", "ஆவணங்களைத் திறக்க முடியவில்லை")}
+            </h1>
+            <p>
+              {t(
+                "The link may have expired. Try again or contact the state office.",
+                "இணைப்பு காலாவதியாகியிருக்கலாம். மீண்டும் முயலவும் அல்லது மாநில அலுவலகத்தை அணுகவும்.",
+              )}
+            </p>
+            <a href="/#contact" className="btn">
+              {t("Contact us", "தொடர்பு")}
+            </a>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
 export default function Membership() {
   const { path, t } = useApp(),
     [session, set] = useState(null),
     [error, fail] = useState(false);
   useEffect(() => {
-    if (path !== "/verify")
+    if (path !== "/verify" && !(path === "/welcome" && location.hash))
       api("me")
         .then(set)
         .catch(() => fail(true));
   }, []);
+  if (path === "/welcome" && location.hash) return <EmailDocuments />;
   if (path === "/verify") return <Verify />;
   if (error)
     return (

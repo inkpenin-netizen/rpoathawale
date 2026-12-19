@@ -96,3 +96,42 @@ test("Public QR checks send only the token and return limited card data", async 
     { state: "approved", number: "TEST", expiry: null },
   );
 });
+import { welcome } from "../lib/welcome.js";
+test("Welcome email uses the submitted address and private link, with honest failure states", async () => {
+  const email = "test@example.invalid";
+  let mail;
+  const create = () => ({
+    sendMail: async (data) => {
+      mail = data;
+      return { accepted: [email] };
+    },
+  });
+  assert.equal(await welcome(email, "a+/=", 0, "mock", create), "accepted");
+  assert.equal(mail.to.address, email);
+  assert.ok(
+    mail.text.includes("https://rpiathawaletn.vercel.app/welcome#a%2B%2F%3D"),
+  );
+  assert.equal(await welcome(email, "abc", 1, "mock", create), "accepted");
+  assert.match(mail.text, /நன்றி/);
+  assert.equal(await welcome(email, "abc", 0, "", create), "unconfigured");
+  assert.equal(
+    await welcome(email, "abc", 0, "mock", () => {
+      throw Error();
+    }),
+    "failed",
+  );
+});
+test("Private documents can be opened without session cookies", async (t) => {
+  t.mock.method(globalThis, "fetch", async (_, opts) => {
+    assert.equal(opts.headers["X-RPI-Guest"], undefined);
+    return Response.json({
+      sides: [],
+      letter: { number: "TEST" },
+      private: true,
+    });
+  });
+  assert.deepEqual(
+    (await call("documents", "POST", { body: { ticket: "test" } })).data,
+    { sides: [], letter: { number: "TEST" } },
+  );
+});

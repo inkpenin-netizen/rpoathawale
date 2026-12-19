@@ -38,6 +38,7 @@ import "@fontsource-variable/noto-sans-tamil/index.css";
 import "@fontsource/lora/latin-600.css";
 import "@fontsource/lora/latin-700.css";
 import "./style.css";
+import "./finish.css";
 const Membership = lazy(() => import("./Membership"));
 const nav = [
   ["/", "Home", "முகப்பு"],
@@ -254,7 +255,7 @@ function Hero() {
   ];
   return (
     <section
-      className="hero"
+      className="hero edition"
       aria-label={t("Party highlights", "சிறப்பம்சங்கள்")}
       onTouchStart={(e) => (start.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
@@ -273,27 +274,20 @@ function Hero() {
             key={i}
             inert={i !== at}
           >
-            <picture className={"scene" + (b.mobile ? " custom" : "")}>
+            <picture className="scene">
               {b.mobile && (
                 <source media="(max-width:720px)" srcSet={b.mobile} />
               )}
-              <img src={b.image} alt="" fetchPriority={i ? "low" : "high"} />
+              <img
+                src={
+                  b.image.startsWith("/api/media/")
+                    ? b.image
+                    : ["/art/trio.webp", "/art/town.webp", "/art/group.webp"][i]
+                }
+                alt=""
+                fetchPriority={i ? "low" : "high"}
+              />
             </picture>
-            {i === 2 && (
-              <div className="sampleCard" aria-hidden="true">
-                <div>
-                  <span className="seal" />
-                  RPI (Athawale)
-                </div>
-                <div>
-                  <IdCard />
-                  {t("Membership Card", "உறுப்பினர் அட்டை")}
-                </div>
-                <small>
-                  {t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு")}
-                </small>
-              </div>
-            )}
             <div className="wrap heroInner">
               <div className="heroText">
                 <div className="kicker">{t(...b.label)}</div>
@@ -328,7 +322,7 @@ function Hero() {
           ))}
           <button
             className="play"
-            aria-label={pause ? "Play" : "Pause"}
+            aria-label={pause ? t("Play", "தொடரவும்") : t("Pause", "நிறுத்தவும்")}
             onClick={() => stop(!pause)}
           >
             {pause ? <Play /> : <Pause />}
@@ -336,12 +330,15 @@ function Hero() {
         </div>
         <div className="row">
           <button
-            aria-label="Previous slide"
+            aria-label={t("Previous slide", "முந்தைய படம்")}
             onClick={() => select((at + 2) % 3)}
           >
             <ChevronLeft />
           </button>
-          <button aria-label="Next slide" onClick={() => select((at + 1) % 3)}>
+          <button
+            aria-label={t("Next slide", "அடுத்த படம்")}
+            onClick={() => select((at + 1) % 3)}
+          >
             <ChevronRight />
           </button>
         </div>
@@ -363,7 +360,7 @@ function About({ history = false }) {
     <section className="wrap about pad" id="about">
       <div className="picture">
         <img
-          src="/img/legacy.webp"
+          src="/art/history.webp"
           alt={t("Dr. B.R. Ambedkar", "டாக்டர் பி. ஆர். அம்பேத்கர்")}
         />
       </div>

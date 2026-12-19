@@ -1,3 +1,4 @@
+import { welcome } from "../lib/welcome.js";
 const portal = "https://rpi-athawale-tamil-nadu.inkpen-in.chatgpt.site";
 const cookie = (key, age) =>
   "__Host-rpi-session=" +
@@ -13,7 +14,7 @@ export default async function member(req, res) {
   if (
     !(
       post
-        ? ["apply", "draft", "request", "forget", "verify"]
+        ? ["apply", "draft", "request", "forget", "verify", "documents"]
         : req.method === "GET"
           ? ["me", "card"]
           : []
@@ -30,6 +31,20 @@ export default async function member(req, res) {
       req.headers["content-type"] !== "application/json")
   )
     return res.status(403).end();
+  if (path === "documents") {
+    const ticket = req.body?.ticket;
+    if (typeof ticket !== "string" || ticket.length > 1024)
+      return res.status(400).end();
+    const response = await fetch(portal + "/api/documents", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ticket }),
+      redirect: "error",
+    });
+    if (!response.ok) return res.status(response.status).end();
+    const { sides, letter } = await response.json();
+    return res.json({ sides, letter });
+  }
   if (path === "verify") {
     const token = req.body?.token;
     if (typeof token !== "string" || !/^[a-f0-9]{48}$/.test(token))
@@ -75,5 +90,16 @@ export default async function member(req, res) {
   if (path === "me" && upstream.status === 401) return res.json(empty);
   if (!upstream.headers.get("content-type")?.includes("application/json"))
     return res.status(502).end();
-  return res.status(upstream.status).json(await upstream.json());
+  const data = await upstream.json();
+  if (
+    path === "apply" &&
+    upstream.ok &&
+    data.ticket &&
+    data.record?.state === "approved"
+  ) {
+    const { ticket, record } = data;
+    delete data.ticket;
+    data.delivery = await welcome(record.form.email, ticket, req.body.lang);
+  }
+  return res.status(upstream.status).json(data);
 }

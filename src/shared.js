@@ -32,7 +32,7 @@ export const fields = {
   dob: ["Date of birth", "பிறந்த தேதி"],
   gender: ["Gender", "பாலினம்"],
   mobile: ["Mobile number", "கைபேசி எண்"],
-  email: ["Email address (optional)", "மின்னஞ்சல் முகவரி (விருப்பம்)"],
+  email: ["Email address *", "மின்னஞ்சல் முகவரி *"],
   instagram: ["Instagram ID (optional)", "இன்ஸ்டாகிராம் ஐடி (விருப்பம்)"],
   address: ["Residential address", "வீட்டு முகவரி"],
   district: ["District", "மாவட்டம்"],
