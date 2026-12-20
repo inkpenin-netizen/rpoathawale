@@ -233,9 +233,6 @@ function Register({ session, setSession, correcting }) {
     r = session.record,
     reuse = r?.utr && r.state !== "failed",
     [utr, setUtr] = useState(""),
-    [screenshot, setScreenshot] = useState(""),
-    [reading, setReading] = useState(false),
-    [badFile, setBadFile] = useState(false),
     [form, update] = useState(r?.form || session.draft?.form || {}),
     [photo, setPhoto] = useState(r?.photo || session.draft?.photo || ""),
     [step, go] = useState(0),
@@ -266,14 +263,13 @@ function Register({ session, setSession, correcting }) {
       return;
     }
     if (step < 3) return move(step + 1);
-    if (!reuse && (!payment || !screenshot || reading || !/^\d{12}$/.test(utr)))
-      return invalid(true);
+    if (!reuse && (!payment || !/^\d{12}$/.test(utr))) return invalid(true);
     a.run(async () => {
       const x = await api("apply", {
         form,
         photo,
         accept,
-        ...(reuse ? {} : { utr, screenshot, upi: payment.upi }),
+        ...(reuse ? {} : { utr, upi: payment.upi }),
         notify,
         lang,
         terms: JSON.stringify([c.terms, c.privacy, declarations]),
@@ -294,8 +290,8 @@ function Register({ session, setSession, correcting }) {
             <h1>{t("Membership registration", "உறுப்பினர் சேர்க்கை")}</h1>
             <p>
               {t(
-                "Contribute ₹20 and become a member. To complete registration, upload your UPI payment screenshot and enter the 12-digit UTR.",
-                "₹20 பங்களித்து உறுப்பினராகுங்கள். பதிவை முடிக்க, UPI பரிவர்த்தனையின் திரைப்பிடிப்பைப் பதிவேற்றி, 12 இலக்க UTR எண்ணை உள்ளிடவும்.",
+                "Contribute ₹20 and become a member. To complete registration, enter the 12-digit UTR from your UPI payment.",
+                "₹20 பங்களித்து உறுப்பினராகுங்கள். பதிவை முடிக்க, UPI பரிவர்த்தனையின் 12 இலக்க UTR எண்ணை உள்ளிடவும்.",
               )}
             </p>
           </div>
@@ -491,63 +487,19 @@ function Register({ session, setSession, correcting }) {
                         inputMode="numeric"
                         pattern="[0-9]{12}"
                         autoComplete="off"
+                        placeholder="0000 0000 0000"
                         value={utr}
                         onChange={(e) =>
-                          setUtr(e.target.value.replace(/\s/g, ""))
+                          setUtr(e.target.value.replace(/[\s-]/g, ""))
                         }
                       />
-                    </label>
-                    <label className="field">
-                      {t("Payment screenshot", "கட்டணத் திரைப்பிடிப்பு")} *
                       <small>
                         {t(
-                          "Show the amount and UTR. Hide your balance and unrelated transactions.",
-                          "தொகையும் UTR எண்ணும் தெரிய வேண்டும். இருப்பையும் பிற பரிவர்த்தனைகளையும் மறைக்கவும்.",
+                          "Open your ₹20 payment details and copy the UPI reference number (UTR/RRN). The app transaction ID may be different.",
+                          "₹20 பரிவர்த்தனை விவரங்களில் உள்ள UPI குறிப்பு எண்ணை (UTR/RRN) உள்ளிடவும். செயலியின் பரிவர்த்தனை ID வேறுபடலாம்.",
                         )}
                       </small>
-                      <input
-                        type="file"
-                        required={!screenshot}
-                        disabled={reading}
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={async (e) => {
-                          const file = e.target.files[0];
-                          if (!file) return;
-                          e.target.value = "";
-                          setReading(true);
-                          setBadFile(false);
-                          setScreenshot("");
-                          try {
-                            let src = await photoFile(file, 1600);
-                            if (src.length + photo.length > 4100000)
-                              src = await photoFile(file, 1100);
-                            if (src.length + photo.length > 4100000)
-                              throw new Error();
-                            setScreenshot(src);
-                          } catch {
-                            setBadFile(true);
-                          } finally {
-                            setReading(false);
-                          }
-                        }}
-                      />
                     </label>
-                    {badFile && (
-                      <p role="alert" className="error">
-                        {t(
-                          "Select a smaller JPG, PNG or WebP screenshot up to 15 MB.",
-                          "15 MB வரை சிறிய JPG, PNG அல்லது WebP படத்தைத் தேர்ந்தெடுக்கவும்.",
-                        )}
-                      </p>
-                    )}
-                    {screenshot && (
-                      <div className="row">
-                        <img width="64" alt="" src={screenshot} />
-                        <strong>
-                          {t("Screenshot attached", "திரைப்பிடிப்பு இணைக்கப்பட்டது")}
-                        </strong>
-                      </div>
-                    )}
                   </>
                 ))}
               {validation && (
@@ -591,7 +543,7 @@ function Register({ session, setSession, correcting }) {
                   busy={a.busy}
                   disabled={
                     (step === 1 && !validMobile(form.mobile)) ||
-                    (step === 3 && !reuse && (reading || !payment))
+                    (step === 3 && !reuse && !payment)
                   }
                 >
                   {step === 3
@@ -822,8 +774,8 @@ function Dashboard({ session, setSession }) {
                 {r.verified
                   ? t("Verified", "சரிபார்க்கப்பட்டது")
                   : t(
-                      "Proof received. Payment is not yet verified.",
-                      "சான்று பெறப்பட்டது. சரிபார்ப்பு முடியவில்லை.",
+                      "UTR received. Payment is not yet verified.",
+                      "UTR பெறப்பட்டது. சரிபார்ப்பு முடியவில்லை.",
                     )}
               </p>
             ) : (

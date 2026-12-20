@@ -531,8 +531,8 @@ function Home() {
               [IdCard, "Add your photo", "புகைப்படத்தைச் சேர்க்கவும்"],
               [
                 ShieldCheck,
-                "Contribute ₹20 and add your screenshot and UTR",
-                "₹20 பங்களித்து, திரைப்பிடிப்பையும் UTR எண்ணையும் சேர்க்கவும்",
+                "Contribute ₹20 and enter your 12-digit UTR",
+                "₹20 பங்களித்து, 12 இலக்க UTR எண்ணை சேர்க்கவும்",
               ],
               [Download, "Download ID card", "அட்டையைப் பதிவிறக்குக"],
               [
@@ -621,6 +621,9 @@ function Footer() {
               <Phone />
               +91 {c.phone}
             </a>
+            {["www.rpiathawaletn.com","rpiathawaletn.com"].includes(location.hostname) && (
+              <a href="https://www.rpiathawaletn.com/">www.rpiathawaletn.com</a>
+            )}
             <a href={"mailto:" + c.email}>
               <Mail />
               {c.email}
