@@ -621,9 +621,7 @@ function Footer() {
               <Phone />
               +91 {c.phone}
             </a>
-            {["www.rpiathawaletn.com","rpiathawaletn.com"].includes(location.hostname) && (
               <a href="https://www.rpiathawaletn.com/">www.rpiathawaletn.com</a>
-            )}
             <a href={"mailto:" + c.email}>
               <Mail />
               {c.email}

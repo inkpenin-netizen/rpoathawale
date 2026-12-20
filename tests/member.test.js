@@ -109,7 +109,7 @@ test("Welcome email uses the submitted address and private link, with honest fai
   assert.equal(await welcome(email, "a+/=", 0, "mock", create), "accepted");
   assert.equal(mail.to.address, email);
   assert.ok(
-    mail.text.includes("https://rpiathawaletn.vercel.app/welcome#a%2B%2F%3D"),
+    mail.text.includes("https://www.rpiathawaletn.com/welcome#a%2B%2F%3D"),
   );
   assert.equal(await welcome(email, "abc", 1, "mock", create), "accepted");
   assert.match(mail.text, /நன்றி/);
@@ -134,4 +134,18 @@ test("Private documents can be opened without session cookies", async (t) => {
     (await call("documents", "POST", { body: { ticket: "test" } })).data,
     { sides: [], letter: { number: "TEST" } },
   );
+});
+
+test("Custom domain mail only accepts a redeemable code from the portal", async (t) => {
+  const { default: dispatch } = await import("../api/dispatch.js");
+  const req = { method:"POST", headers:{origin:"https://other.invalid"},body:"bogus" };
+  const res = {setHeader(){},status(s){this.s=s;return this},end(){return this.s}};
+  t.mock.method(globalThis,"fetch",async (url,init)=>{
+    assert.equal(url,"https://www.rpiathawaletn.com/api/mail-dispatch");
+    assert.deepEqual(JSON.parse(init.body),{code:"bogus"});
+    return new Response(null,{status:401});
+  });
+  assert.equal(await dispatch(req,res),403);
+  req.headers.origin="https://www.rpiathawaletn.com";
+  assert.equal(await dispatch(req,res),403);
 });
