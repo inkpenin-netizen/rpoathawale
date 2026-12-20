@@ -70,7 +70,10 @@ export async function exportCards(cards, type, name = "RPI-TN") {
 }
 
 // Render through the browser so Tamil glyphs and mixed-script names shape correctly.
-export async function exportWelcome({ name, number, date, logo }, lang) {
+export async function exportWelcome(
+  { name, number, date, logo, signature },
+  lang,
+) {
   const t = (en, ta) => (lang ? ta : en);
   const canvas = document.createElement("canvas");
   canvas.width = 2100;
@@ -78,8 +81,10 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
   const ctx = canvas.getContext("2d");
   ctx.scale(2, 2);
   const font = '"Inter Variable", "Noto Sans Tamil Variable", sans-serif';
-  const [emblem] = await Promise.all([
+  const [emblem, portrait, sign] = await Promise.all([
     getImage(logo),
+    getImage("/img/welcome-president.webp"),
+    signature ? getImage(signature) : null,
     document.fonts.load('600 24px "Noto Sans Tamil Variable"', "தமிழ்"),
     document.fonts.load('400 24px "Inter Variable"'),
   ]);
@@ -96,9 +101,15 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
   }
   rect("#fff", 0, 0, 1050, 1485);
   rect(blue, 0, 0, 1050, 16);
-  ctx.drawImage(emblem, 85, 62, 105, 105);
-  line("Republican Party of India (Athawale)", 214, 104, 35, 750, blue, 750);
-  line(t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு"), 215, 149, 24, 600);
+  function fit(img, x, y, w, h) {
+    const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+    const width = img.naturalWidth * scale,
+      height = img.naturalHeight * scale;
+    ctx.drawImage(img, x, y + (h - height) / 2, width, height);
+  }
+  fit(emblem, 90, 62, 118, 105);
+  line("Republican Party of India (Athawale)", 230, 104, 35, 750, blue, 750);
+  line(t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு"), 230, 149, 24, 600);
   rect("#d0a446", 90, 210, 870, 4);
   line(
     t("Membership welcome letter", "உறுப்பினர் வரவேற்புக் கடிதம்"),
@@ -113,8 +124,8 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
   line(number, 118, 460, 28, 700, ink, 510);
   line(t("Issue date", "வழங்கிய தேதி"), 690, 410, 20, 600, blue);
   line(date.split("-").reverse().join("/"), 690, 460, 27, 600);
-  line(t("Dear " + name + ",", "அன்புள்ள " + name + ","), 90, 599, 29, 650);
-  let y = 683;
+  line(t("Dear " + name + ",", "அன்புள்ள " + name + ","), 90, 563, 29, 650);
+  let y = 622;
   function paragraph(str) {
     ctx.font = "400 24px " + font;
     let row = "";
@@ -122,35 +133,50 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
       const next = row ? row + " " + word : word;
       if (ctx.measureText(next).width > 865 && row) {
         line(row, 90, y);
-        y += 44;
+        y += 39;
         row = word;
       } else row = next;
     }
     line(row, 90, y);
-    y += 78;
+    y += 58;
   }
   paragraph(
     t(
-      "Welcome to the Tamil Nadu State Unit of the Republican Party of India (Athawale). Your membership is active, and your digital ID card has been issued.",
-      "இந்திய குடியரசுக் கட்சி (அத்வாலே) தமிழ்நாடு மாநிலப் பிரிவிற்கு உங்களை வரவேற்கிறோம். உங்கள் உறுப்பினர் பதிவு நிறைவடைந்து அடையாள அட்டை வழங்கப்பட்டுள்ளது.",
+      "Thank you for joining the Tamil Nadu State Unit of the Republican Party of India (Athawale). We are delighted to welcome you as a member.",
+      "இந்தியக் குடியரசுக் கட்சி (அத்வாலே) தமிழ்நாடு மாநிலப் பிரிவில் இணைந்ததற்கு நன்றி. உங்களை அன்புடன் வரவேற்கிறோம்.",
     ),
   );
   paragraph(
     t(
-      "Keep this letter and your ID card for your records. The QR code on your card shows your current membership status.",
-      "இந்தக் கடிதத்தையும் அடையாள அட்டையையும் பாதுகாப்பாக வைத்திருங்கள். அட்டையில் உள்ள QR குறியீடு மூலம் உங்கள் உறுப்பினர் நிலையைச் சரிபார்க்கலாம்.",
+      "Your membership is active. Please keep this letter and your ID card for your records. Scan the QR code on your card to check your membership status.",
+      "உங்கள் உறுப்பினர் பதிவு உறுதிசெய்யப்பட்டது. இக்கடிதத்தையும் அடையாள அட்டையையும் பாதுகாப்பாக வைத்திருங்கள். அட்டையில் உள்ள QR குறியீட்டை ஸ்கேன் செய்து உறுப்பினர் நிலையை அறியலாம்.",
     ),
   );
-  line(t("With warm regards,", "அன்புடன்,"), 90, 1165);
+  paragraph(
+    t(
+      "Please share our website with anyone who would like to join.",
+      "கட்சியில் இணைய விரும்பும் நண்பர்களுக்கும் உறவினர்களுக்கும் எங்கள் இணையதள முகவரியைப் பகிருமாறு அன்புடன் கேட்டுக்கொள்கிறோம்.",
+    ),
+  );
+  const website = "www.rpiathawaletn.com";
+  const linkY = y - 12;
+  line(website, 90, linkY, 25, 650, blue);
+  const linkWidth = ctx.measureText(website).width;
+  rect(blue, 90, linkY + 6, linkWidth, 1.5);
+  line(t("With warm regards,", "அன்புடன்,"), 90, 1110);
+  if (sign) fit(sign, 90, 1122, 250, 88);
   line(
-    t("Tamil Nadu State Unit", "தமிழ்நாடு மாநிலப் பிரிவு"),
+    t("Shri Ramdas Athawale", "திரு. ராம்தாஸ் அத்வாலே"),
     90,
-    1223,
+    1244,
     28,
     700,
     blue,
+    560,
   );
-  line("Republican Party of India (Athawale)", 90, 1266, 23, 500);
+  line(t("National President", "தேசியத் தலைவர்"), 90, 1282, 23, 600);
+  line("Republican Party of India (Athawale)", 90, 1319, 21, 500);
+  fit(portrait, 698, 1069, 262, 262);
   rect("#d0a446", 90, 1355, 870, 3);
   line(
     t(
@@ -166,6 +192,9 @@ export async function exportWelcome({ name, number, date, logo }, lang) {
   const pdf = printDocument(true);
   pdf.setProperties({ title: "Welcome letter · " + number });
   pdf.addImage(canvas.toDataURL("image/jpeg", 0.96), "JPEG", 0, 0, 210, 297);
+  pdf.link(18, (linkY - 26) / 5, linkWidth / 5, 7, {
+    url: "https://" + website + "/",
+  });
   save(
     pdf.output("blob"),
     number.replace(/[^a-zA-Z0-9_-]/g, "-") + "-welcome.pdf",
