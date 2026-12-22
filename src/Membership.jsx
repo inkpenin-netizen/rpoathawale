@@ -11,6 +11,7 @@ import {
   Upload,
   LockKeyhole,
   RefreshCw,
+  UserPlus,
   UserRound,
   Phone,
   ScanLine,
@@ -668,6 +669,61 @@ function Timeline({ r }) {
     </div>
   );
 }
+function RegisterAnother() {
+  const { t } = useApp();
+  const [open, setOpen] = useState(false);
+  const action = useAction();
+  const close = () => {
+    if (!action.busy) {
+      action.reset();
+      setOpen(false);
+    }
+  };
+  const start = () =>
+    action.run(async () => {
+      await api("forget", {});
+      window.location.replace("/register");
+    });
+  const label = t("Register another member", "மற்றொரு உறுப்பினரைப் பதிவு செய்க");
+  return (
+    <>
+      <div className="actions" style={{ marginTop: 18 }}>
+        <Button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+        >
+          <UserPlus aria-hidden="true" />
+          {label}
+        </Button>
+      </div>
+      {open && (
+        <Modal title={label} close={close}>
+          <p>
+            {t(
+              "Save the current member’s ID card and welcome letter first. Starting a new registration closes access to these documents in this browser. The membership stays active.",
+              "முதலில் தற்போதைய உறுப்பினரின் அடையாள அட்டையையும் வரவேற்புக் கடிதத்தையும் பதிவிறக்கவும். புதிய பதிவைத் தொடங்கியதும் இந்த உலாவியில் இவ்வாவணங்களுக்கான அணுகல் முடிவடையும். உறுப்பினர் பதிவு தொடர்ந்து செல்லுபடியாகும்.",
+            )}
+          </p>
+          {action.error}
+          <div className="actions">
+            <Button
+              type="button"
+              className="light"
+              disabled={action.busy}
+              onClick={close}
+            >
+              {t("Back to documents", "ஆவணங்களுக்குத் திரும்புக")}
+            </Button>
+            <Button type="button" busy={action.busy} onClick={start}>
+              {t("Start new registration", "புதிய பதிவைத் தொடங்குக")}
+            </Button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
 function Dashboard({ session, setSession }) {
   const { path, t } = useApp(),
     r = session.record,
@@ -742,6 +798,7 @@ function Dashboard({ session, setSession }) {
                 : r.reason}
             </p>
             <Status state={r.state} /> <b>{r.number || r.ref}</b>
+            {approved && <RegisterAnother />}
           </div>
           <img src="/art/group.webp" alt="" />
         </div>
