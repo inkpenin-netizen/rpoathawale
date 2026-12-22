@@ -12,7 +12,9 @@ export function upiLink(p) {
     p.fee > 100000
   )
     return "";
-  // Keep the original SBI merchant payload byte-for-byte, including its blank amount.
+  // Build a separate payment request. The SBI signature belongs only to
+  // the bank's original open-amount QR and cannot be reused for this amount.
+  let category = "";
   if (p.merchantQR) {
     const merchant = importUPI(p.merchantQR);
     if (merchant?.upi !== vpa || merchant.payee !== payee) return "";
@@ -23,13 +25,16 @@ export function upiLink(p) {
       !params.get("sign")
     )
       return "";
-    return p.merchantQR;
+    const mc = params.get("mc");
+    if (mc && !/^\d{4}$/.test(mc)) return "";
+    if (mc) category = "&mc=" + mc;
   }
   return (
     "upi://pay?pa=" +
     encodeURIComponent(vpa) +
     "&pn=" +
     encodeURIComponent(payee) +
+    category +
     "&am=" +
     p.fee.toFixed(2) +
     "&cu=INR&tn=RPI%20TN%20Membership"
