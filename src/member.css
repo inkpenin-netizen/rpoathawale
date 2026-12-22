@@ -723,3 +723,9 @@ textarea {
     flex-shrink: 0;
   }
 }
+
+.registration.registration-form {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 860px;
+  margin-inline: auto;
+}

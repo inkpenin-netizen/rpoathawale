@@ -27,8 +27,8 @@ export const steps = [
 ];
 export const fields = {
   name: ["Full name", "முழுப் பெயர்"],
-  relation: ["Relationship", "உறவுமுறை"],
-  parent: ["Parent or guardian name", "பெற்றோர் அல்லது பாதுகாவலர் பெயர்"],
+  parent: ["Guardian name", "பாதுகாவலர் பெயர்"],
+  relation: ["Relationship to you", "உங்களுக்கு என்ன உறவு?"],
   dob: ["Date of birth", "பிறந்த தேதி"],
   gender: ["Gender", "பாலினம்"],
   mobile: ["Mobile number", "கைபேசி எண்"],
@@ -46,9 +46,13 @@ export const fields = {
 };
 export const choices = {
   relation: [
-    ["Son of", "மகன்"],
-    ["Daughter of", "மகள்"],
-    ["Ward of", "பாதுகாப்பில் உள்ளவர்"],
+    ["Mother", "தாய்"],
+    ["Father", "தந்தை"],
+    ["Spouse", "வாழ்க்கைத் துணை"],
+    ["Brother", "சகோதரர்"],
+    ["Sister", "சகோதரி"],
+    ["Grandparent", "தாத்தா அல்லது பாட்டி"],
+    ["Legal guardian", "சட்டபூர்வ பாதுகாவலர்"],
     ["Other", "மற்றவை"],
   ],
   gender: [

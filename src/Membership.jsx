@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { upiLink } from "./upi";
 import {
@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   LogOut,
-  Save,
   Copy,
   Download,
   Upload,
@@ -203,7 +202,12 @@ export function Review({ form }) {
                 : k === "dob"
                   ? fmt(form[k])
                   : choices[k]
-                    ? t(...choices[k].find((x) => x[0] === form[k]))
+                    ? t(
+                        ...(choices[k].find((x) => x[0] === form[k]) || [
+                          form[k],
+                          form[k],
+                        ]),
+                      )
                     : form[k]}
             </dd>
           </div>
@@ -228,23 +232,94 @@ function Steps({ step }) {
     </ol>
   );
 }
+// Serialize writes so the first guest cookie is established before another
+// save or the final submission. Send the photo only when it changes.
+function useDraft(form, photo, step, paused, restored) {
+  const last = useRef({ form, photo });
+  const pending = useRef(Promise.resolve());
+  const writing = useRef(false);
+  const previousStep = useRef(step);
+  const [status, setStatus] = useState(restored ? "saved" : "idle");
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    const moved = previousStep.current !== step;
+    previousStep.current = step;
+    if (
+      !writing.current &&
+      last.current.form === form &&
+      last.current.photo === photo
+    )
+      return;
+    let active = true,
+      queued = false;
+    setStatus("saving");
+    function flush() {
+      if (queued || !active) return;
+      queued = true;
+      pending.current = pending.current.then(async () => {
+        if (!active) return;
+        writing.current = true;
+        try {
+          await api("draft", {
+            form,
+            ...(last.current.photo !== photo ? { photo } : {}),
+          });
+          last.current = { form, photo };
+          if (active) setStatus("saved");
+        } catch {
+          if (active) setStatus("error");
+        } finally {
+          writing.current = false;
+        }
+      });
+    }
+    const timer = setTimeout(
+      flush,
+      moved || photo !== last.current.photo ? 0 : 850,
+    );
+    const hide = () => {
+      if (document.hidden) flush();
+    };
+    globalThis.document?.addEventListener("visibilitychange", hide);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      globalThis.document?.removeEventListener("visibilitychange", hide);
+    };
+  }, [form, photo, step, paused, attempt]);
+  return {
+    status,
+    pending,
+    retry: () => {
+      previousStep.current = -1;
+      retry((n) => n + 1);
+    },
+  };
+}
 function Register({ session, setSession, correcting }) {
   const { t, c, lang, payment, refresh } = useApp(),
     r = session.record,
     reuse = r?.utr && r.state !== "failed",
     [utr, setUtr] = useState(""),
-    [form, update] = useState(r?.form || session.draft?.form || {}),
+    [form, update] = useState(() => {
+      const initial = r?.form || session.draft?.form || {};
+      // A previous "Son of" selection cannot identify which parent was named.
+      return initial.relation &&
+        !choices.relation.some(([key]) => key === initial.relation)
+        ? { ...initial, relation: "" }
+        : initial;
+    }),
     [photo, setPhoto] = useState(r?.photo || session.draft?.photo || ""),
     [step, go] = useState(0),
     [accept, tick] = useState(Array(7).fill(false)),
     [notify, consent] = useState(false),
-    [saved, save] = useState(false),
     [missing, miss] = useState(false),
     [validation, invalid] = useState(false),
     [policy, open] = useState(""),
     a = useAction();
+  const draft = useDraft(form, photo, step, !!r || a.busy, !!session.draft);
   function set(k, v) {
-    save(false);
     tick(Array(7).fill(false));
     update((x) => ({ ...x, [k]: v }));
   }
@@ -265,6 +340,7 @@ function Register({ session, setSession, correcting }) {
     if (step < 3) return move(step + 1);
     if (!reuse && (!payment || !/^\d{12}$/.test(utr))) return invalid(true);
     a.run(async () => {
+      await draft.pending.current;
       const x = await api("apply", {
         form,
         photo,
@@ -297,14 +373,41 @@ function Register({ session, setSession, correcting }) {
           </div>
         </div>
         <Steps step={step} />
-        <div className="registration">
+        <div className="registration registration-form">
           <div className="stack">
             <form
               onSubmit={submit}
               onInvalid={() => invalid(true)}
               className="panel stack"
             >
-              <h2>{t(...steps[step])}</h2>
+              <div className="row between wraprow">
+                <h2>{t(...steps[step])}</h2>
+                {!r && (
+                  <small role="status">
+                    {draft.status === "error" ? (
+                      <>
+                        {t("Draft not saved. ", "வரைவு சேமிக்கப்படவில்லை. ")}
+                        <button
+                          type="button"
+                          className="textbtn"
+                          onClick={draft.retry}
+                        >
+                          {t("Retry", "மீண்டும் முயலவும்")}
+                        </button>
+                      </>
+                    ) : draft.status === "saving" ? (
+                      t("Saving…", "சேமிக்கப்படுகிறது…")
+                    ) : draft.status === "saved" ? (
+                      t("Draft saved", "வரைவு சேமிக்கப்பட்டது")
+                    ) : (
+                      t(
+                        "Your details save automatically",
+                        "விவரங்கள் தானாகச் சேமிக்கப்படும்",
+                      )
+                    )}
+                  </small>
+                )}
+              </div>
               {correcting && <div className="notice">{r.reason}</div>}
               {step === 0 && (
                 <>
@@ -314,7 +417,6 @@ function Register({ session, setSession, correcting }) {
                       setPhoto(v);
                       tick(Array(7).fill(false));
                       miss(false);
-                      save(false);
                     }}
                   />
                   {missing && (
@@ -326,7 +428,14 @@ function Register({ session, setSession, correcting }) {
                     </div>
                   )}
                   <div className="grid2 fields">
-                    {[keys[0], "email", ...keys.slice(1, 5)].map((k) => (
+                    {[
+                      "name",
+                      "parent",
+                      "relation",
+                      "dob",
+                      "gender",
+                      "email",
+                    ].map((k) => (
                       <Field key={k} name={k} form={form} set={set} />
                     ))}
                   </div>
@@ -521,23 +630,6 @@ function Register({ session, setSession, correcting }) {
                     {t("Back", "பின்செல்க")}
                   </button>
                 )}
-                {validMobile(form.mobile) && !r && step < 3 && (
-                  <button
-                    type="button"
-                    className="textbtn"
-                    onClick={() =>
-                      a.run(async () => {
-                        await api("draft", { form, photo });
-                        save(true);
-                      })
-                    }
-                  >
-                    <Save />
-                    {saved
-                      ? t("Saved", "சேமிக்கப்பட்டது")
-                      : t("Save draft", "வரைவைச் சேமி")}
-                  </button>
-                )}
                 <Button
                   type="submit"
                   busy={a.busy}
@@ -553,7 +645,6 @@ function Register({ session, setSession, correcting }) {
               </div>
             </form>
           </div>
-          <Card form={form} photo={photo} />
         </div>
       </div>
     </section>
